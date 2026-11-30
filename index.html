@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan IPS Kelas 8 SMP — ala Pak @proyek (ASAS 1 • 2026/2027)</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-passage: #f0f9ff;
+      --border-passage: #0369a1;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border-color: #cbd5e1;
+      --correct-bg: #dcfce7;
+      --correct-border: #15803d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+    }
+
+    /* Top Timer Utility Bar */
+    .top-timer-bar {
+      background-color: #020617;
+      color: #e2e8f0;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 16px;
+    }
+
+    .top-timer-inner {
+      width: 96%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-readout {
+      background-color: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-readout.paused {
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    .timer-readout.disabled {
+      border-color: #64748b;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .btn-mini {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background-color: #334155;
+    }
+
+    /* Floating Movable Time-Left Widget (Right Center) */
+    .floating-timer-box {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1200;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      min-width: 132px;
+      text-align: center;
+    }
+
+    .floating-timer-box:active {
+      cursor: grabbing;
+    }
+
+    .floating-timer-box.paused {
+      border-color: #facc15;
+    }
+
+    .floating-timer-box.disabled {
+      border-color: #64748b;
+      opacity: 0.78;
+    }
+
+    .floating-drag-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .floating-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .floating-timer-box.paused .floating-label {
+      color: #facc15;
+    }
+
+    .floating-time-val {
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      display: block;
+      margin: 2px 0;
+    }
+
+    .floating-timer-box.disabled .floating-time-val {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .floating-status-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    /* Sticky Main Exam Header & Number Map */
+    .sticky-exam-header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background-color: #0b1324;
+      color: #ffffff;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.28);
+      border-bottom: 2px solid #1e293b;
+    }
+
+    .exam-header-inner {
+      width: 96%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .badge-asas {
+      background-color: #eab308;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .main-exam-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .sub-exam-meta {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill-answered {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #facc15;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .btn-map-toggle {
+      background-color: #1e293b;
+      border: 1px solid #475569;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-map-toggle:hover {
+      background-color: #273549;
+    }
+
+    .btn-finish-top {
+      background-color: #059669;
+      border: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-finish-top:hover {
+      background-color: #047857;
+    }
+
+    /* Number Map Box */
+    .number-map-panel {
+      display: block;
+      background-color: #060b16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .number-map-panel.hidden {
+      display: none;
+    }
+
+    .map-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-belum {
+      background-color: #ffffff;
+      border: 1px solid #94a3b8;
+    }
+
+    .dot-terisi {
+      background-color: #1d4ed8;
+    }
+
+    .dot-benar {
+      background-color: #16a34a;
+    }
+
+    .dot-salah {
+      background-color: #dc2626;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+    }
+
+    .map-num-btn {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .map-num-btn:hover {
+      transform: translateY(-1px);
+      border-color: #38bdf8;
+    }
+
+    .map-num-btn.active-current {
+      outline: 3px solid #38bdf8;
+      outline-offset: 1px;
+    }
+
+    .map-num-btn.status-terisi {
+      background-color: #1d4ed8;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .map-num-btn.status-benar {
+      background-color: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .map-num-btn.status-salah {
+      background-color: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    /* Main Content Container */
+    .container {
+      width: 96%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 0 64px;
+    }
+
+    .identity-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .identity-grid label {
+      display: block;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .identity-grid input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      color: var(--text-main);
+    }
+
+    /* Question Card */
+    .question-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      scroll-margin-top: 280px;
+      page-break-inside: avoid;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .q-number {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .q-badge {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Distinct Passage Container (High Contrast vs Question & Options) */
+    .passage-box {
+      background-color: var(--bg-passage);
+      border-left: 5px solid var(--border-passage);
+      border-top: 1px solid #bae6fd;
+      border-right: 1px solid #bae6fd;
+      border-bottom: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    .passage-box p {
+      margin: 0 0 12px 0;
+      text-align: justify;
+    }
+
+    .passage-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .visual-figure {
+      margin: 14px 0 4px;
+      padding: 12px;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .visual-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    .visual-caption {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 4px;
+      font-size: 16px;
+      background-color: #ffffff;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid #64748b;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .question-stem {
+      font-weight: 700;
+      font-size: 17.5px;
+      margin: 14px 0;
+      color: var(--text-main);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 16px;
+      background-color: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-main);
+    }
+
+    .option-card:hover {
+      background-color: #f0fdfa;
+      border-color: var(--primary);
+    }
+
+    .option-card input[type="radio"],
+    .option-card input[type="checkbox"] {
+      margin-top: 5px;
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .option-card.selected {
+      background-color: #ecfdf5;
+      border-color: var(--primary);
+    }
+
+    .option-card.correct-answer {
+      background-color: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+    }
+
+    .option-card.wrong-answer {
+      background-color: var(--wrong-bg) !important;
+      border-color: var(--wrong-border) !important;
+    }
+
+    .sub-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sub-item-row {
+      background-color: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-item-row.correct-answer {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .sub-item-row.wrong-answer {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .bs-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .bs-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background-color: #ffffff;
+      border: 2px solid #64748b;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bs-label input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+    }
+
+    .match-select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16.5px;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .explanation-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background-color: #fffbeb;
+      border: 2px solid #d97706;
+      border-radius: 10px;
+      color: #1e293b;
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    .explanation-title {
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .btn-primary {
+      background-color: #059669;
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: #047857;
+    }
+
+    .btn-secondary {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .result-panel {
+      display: none;
+      background-color: #ffffff;
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .result-panel.visible {
+      display: block;
+    }
+
+    .score-big {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 8px 0;
+    }
+
+    @media (max-width: 768px) {
+      .floating-timer-box {
+        right: 8px;
+        padding: 8px 10px;
+        min-width: 108px;
+      }
+      .floating-time-val {
+        font-size: 18px;
+      }
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 12pt;
+        line-height: 1.5;
+      }
+
+      .top-timer-bar,
+      .sticky-exam-header,
+      .floating-timer-box,
+      .bottom-actions {
+        display: none !important;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .question-card {
+        border: 1px solid #333333;
+        box-shadow: none;
+        margin-bottom: 14pt;
+        padding: 12pt;
+        page-break-inside: avoid;
+      }
+
+      .passage-box {
+        background-color: #f5f5f5 !important;
+        border-left: 3pt solid #000000;
+        border-color: #666666;
+      }
+
+      .option-card {
+        border: 1px solid #666666;
+        padding: 6pt 10pt;
+        margin-bottom: 4pt;
+        background-color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Baris Atas Kontrol Timer 100 Menit -->
+  <div class="top-timer-bar">
+    <div class="top-timer-inner">
+      <div>Waktu Pengerjaan: 100 Menit (otomatis mulai saat klik pilihan jawaban pertama)</div>
+      <div class="timer-controls">
+        <span class="timer-readout" id="timerDisplay">100:00</span>
+        <button type="button" class="btn-mini" id="btnPauseResume" onclick="togglePauseTimer()">Jeda</button>
+        <button type="button" class="btn-mini" id="btnDisableTimer" onclick="toggleDisableTimer()">Matikan Timer</button>
+        <button type="button" class="btn-mini" id="btnResetTimer" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kotak Indikator Time Left Melayang di Sisi Kanan Tengah Layar (Movable) -->
+  <div class="floating-timer-box" id="floatingTimerBox" title="Seret kotak ini untuk memindahkan posisi">
+    <span class="floating-drag-hint">⋮⋮ Geser</span>
+    <span class="floating-label">Time Left</span>
+    <span class="floating-time-val" id="floatingTimeVal">100:00</span>
+    <span class="floating-status-sub" id="floatingStatusSub">Siap Mulai</span>
+  </div>
+
+  <!-- Heading Utama & Panel Peta Nomor 1-50 -->
+  <header class="sticky-exam-header">
+    <div class="exam-header-inner">
+      <div class="title-row">
+        <span class="badge-asas">ASAS 1 • 2026/2027</span>
+        <div>
+          <h1 class="main-exam-title">Latihan IPS Kelas 8 SMP — ala Pak @proyek</h1>
+          <div class="sub-exam-meta">Kurikulum Merdeka • Bab 1–3 • 50 Soal Standar Kisi-Kisi</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="pill-answered" id="progressPill">Terjawab: 0 / 50</div>
+        <button type="button" class="btn-map-toggle" id="btnToggleMap" onclick="toggleNumberMap()">Peta Nomor (1–50)</button>
+        <button type="button" class="btn-finish-top" onclick="submitQuiz()">Selesai &amp; Koreksi Semua</button>
+      </div>
+
+      <div class="number-map-panel" id="numberMapPanel">
+        <div class="map-top-row">
+          <div>Klik nomor untuk melompat langsung ke soal tersebut:</div>
+          <div class="legend-list">
+            <span class="legend-item"><span class="legend-dot dot-belum"></span> Belum</span>
+            <span class="legend-item"><span class="legend-dot dot-terisi"></span> Terisi</span>
+            <span class="legend-item"><span class="legend-dot dot-benar"></span> Benar</span>
+            <span class="legend-item"><span class="legend-dot dot-salah"></span> Salah/Kurang</span>
+          </div>
+        </div>
+        <div class="map-grid" id="numberMapGrid"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Area Utama Soal -->
+  <main class="container">
+    <section class="identity-card">
+      <strong>Identitas Peserta Latihan:</strong>
+      <div class="identity-grid">
+        <div>
+          <label for="studentName">Nama Lengkap Siswa</label>
+          <input type="text" id="studentName" placeholder="Contoh: Naufal Pratama" />
+        </div>
+        <div>
+          <label for="studentClass">Kelas / Nomor Absen</label>
+          <input type="text" id="studentClass" placeholder="Contoh: VIII-B / 17" />
+        </div>
+      </div>
+    </section>
+
+    <div id="quizContainer"></div>
+
+    <div class="bottom-actions">
+      <button type="button" class="btn-primary" onclick="submitQuiz()">Selesai &amp; Koreksi Semua</button>
+      <button type="button" class="btn-secondary" onclick="window.print()">Cetak Lembar Soal (A4)</button>
+    </div>
+
+    <section class="result-panel" id="resultPanel">
+      <h2>Hasil Evaluasi Latihan ASAS 1 IPS Kelas 8</h2>
+      <div id="studentSummary" style="font-weight:700; margin-bottom:8px;"></div>
+      <div class="score-big" id="finalScore">0</div>
+      <p id="scoreDetail"></p>
+      <p style="color:#334155; font-size:15.5px;">Peta nomor di bagian atas dan tiap kartu soal telah menampilkan status benar/salah serta pembahasan lengkap.</p>
+    </section>
+  </main>
+
+  <script>
+    const quizData = [
+      // 1. PG - Peran konektivitas dan pendapatan petani (Kunci: C)
+      {
+        no: 1,
+        type: "pg",
+        topic: "Peran Konektivitas dan Pendapatan Petani",
+        passage: [
+          "Dusun Ngablak di kawasan perbukitan selatan merupakan sentra penghasil bawang merah dan cabai rawit. Selama beberapa tahun terakhir, jalan penghubung utama dusun tersebut masih berupa jalan tanah berbatu yang sempit dan licin saat diguyur hujan, sehingga kendaraan pengangkut roda empat milik pedagang pasar tidak dapat masuk ke area kebun warga.",
+          "Kondisi jalan yang sulit dilalui membuat petani harus membayar jasa angkut motor langsir berkali-kali dari ladang menuju jalan raya kecamatan sejauh lima kilometer. Ongkos angkut berlapis itu menyedot hampir tiga puluh persen hasil penjualan panen, ditambah sebagian cabai mengalami penyusutan bobot karena terlalu lama tertahan di tempat pengumpulan."
+        ],
+        question: "Apabila pemerintah desa menyelesaikan pembangunan jalan beraspal yang menghubungkan langsung Dusun Ngablak ke jalan raya kecamatan, bagaimana pengaruh langsungnya terhadap pendapatan petani?",
+        options: [
+          "Petani akan menghentikan penanaman cabai rawit karena biaya perbaikan jalan dibebankan pada harga pupuk.",
+          "Harga jual hasil panen di tingkat konsumen perkotaan turun drastis hingga merugikan koperasi desa.",
+          "Biaya angkut estafet menjadi hilang dan waktu distribusi lebih cepat sehingga keuntungan bersih petani meningkat.",
+          "Seluruh pedagang besar beralih membeli sayuran impor karena akses menuju dusun menjadi terlalu ramai."
+        ],
+        answer: 2,
+        explanation: "Perbaikan infrastruktur jalan memungkinkan truk atau pikap menjangkau langsung lahan pertanian, sehingga biaya angkut langsir yang mahal dapat dipangkas dan kesegaran panen terjaga, yang secara langsung menaikkan keuntungan bersih petani."
+      },
+
+      // 2. PG - Peran konektivitas dan pendapatan petani (Kunci: A)
+      {
+        no: 2,
+        type: "pg",
+        topic: "Analisis Biaya Angkut dan Keuntungan Petani",
+        passage: [
+          "Koperasi Tani Maju di wilayah Kulon Progo rutin mengirimkan pisang kepok dan gula semut ke pasar induk di Kota Yogyakarta sebanyak dua ton setiap pekan. Sebelum jembatan penghubung antarkecamatan selesai diperbaiki, kendaraan pengangkut harus memutar sejauh dua puluh lima kilometer melewati jalur perbukitan dengan biaya sewa dan bahan bakar mencapai Rp520.000,00 per pengiriman.",
+          "Setelah jembatan baru beroperasi, jarak tempuh distribusi berkurang menjadi sembilan kilometer dengan jalan datar beraspal mulus. Biaya sewa dan bahan bakar menyusut menjadi Rp210.000,00 per pengiriman, sementara tingkat kerusakan tandan pisang akibat guncangan jalan berkurang dari tujuh persen menjadi di bawah satu persen."
+        ],
+        question: "Berdasarkan ilustrasi Koperasi Tani Maju tersebut, analisis ekonomi yang paling tepat mengenai dampak turunnya biaya angkut terhadap keuntungan petani adalah ....",
+        options: [
+          "Efisiensi biaya transportasi menekan pengeluaran operasional dan mengurangi susut mutu barang sehingga laba bersih petani bertambah.",
+          "Penurunan biaya sewa kendaraan otomatis menurunkan kualitas gula semut karena waktu pengiriman menjadi terlalu singkat.",
+          "Penghematan biaya angkut hanya menguntungkan pengemudi truk tanpa memengaruhi pendapatan anggota koperasi tani.",
+          "Jarak tempuh yang semakin dekat menyebabkan jumlah permintaan pasar berkurang karena stok barang terlalu melimpah."
+        ],
+        answer: 0,
+        explanation: "Keuntungan bersih diperoleh dari selisih penerimaan penjualan dan biaya total. Penurunan biaya angkut sebesar Rp310.000,00 per pengiriman dan berkurangnya kerusakan barang meningkatkan pendapatan bersih yang diterima petani."
+      },
+
+      // 3. PG - Program angkutan umum (Kunci: D)
+      {
+        no: 3,
+        type: "pg",
+        topic: "Analisis Efektivitas Program Angkutan Umum",
+        passage: [
+          "Pemerintah daerah meluncurkan program revitalisasi bus perkotaan ramah lingkungan dengan tarif terintegrasi dan jalur khusus koridor pendidikan sejak tahun 2023. Program ini dilengkapi halte nyaman, jadwal ketepatan waktu setiap delapan menit, serta kemudahan pembayaran menggunakan kartu elektronik pelajar dan umum.",
+          "Hasil pemantauan Dinas Perhubungan dan Lingkungan Hidup terhadap jumlah penumpang bus harian, volume kendaraan pribadi pada jam sibuk pagi, serta kadar partikel debu halus (PM2.5) di koridor utama selama empat tahun disajikan pada tabel berikut:"
+        ],
+        tableHtml: `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tahun</th>
+                <th>Penumpang Bus / Hari</th>
+                <th>Kendaraan Pribadi / Jam</th>
+                <th>Kadar Polutan PM2.5 (µg/m³)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>2023</td><td>15.000 orang</td><td>5.200 unit</td><td>48 µg/m³</td></tr>
+              <tr><td>2024</td><td>22.400 orang</td><td>4.450 unit</td><td>39 µg/m³</td></tr>
+              <tr><td>2025</td><td>30.100 orang</td><td>3.640 unit</td><td>31 µg/m³</td></tr>
+              <tr><td>2026</td><td>38.500 orang</td><td>2.860 unit</td><td>24 µg/m³</td></tr>
+            </tbody>
+          </table>
+        `,
+        question: "Berdasarkan data tabel pemantauan di atas, simpulan analisis yang paling tepat mengenai pengaruh program angkutan umum adalah ....",
+        options: [
+          "Kenaikan jumlah penumpang bus menyebabkan volume kendaraan pribadi terus meningkat setiap tahun.",
+          "Kadar polutan udara meningkat tajam seiring bertambahnya jumlah armada bus yang beroperasi di jalan utama.",
+          "Program angkutan umum tidak memengaruhi kebiasaan pelajar dan pekerja menggunakan kendaraan pribadi.",
+          "Peningkatan pengguna bus perkotaan berhasil menekan volume kendaraan pribadi sebesar 45% dan menurunkan kadar polutan udara hingga separuhnya."
+        ],
+        answer: 3,
+        explanation: "Dari tahun 2023 ke 2026, penumpang bus naik dari 15.000 menjadi 38.500 orang. Seiring itu, kendaraan pribadi turun dari 5.200 menjadi 2.860 unit (berkurang 2.340 unit atau 45%), dan polutan PM2.5 turun separuhnya dari 48 menjadi 24 µg/m³."
+      },
+
+      // 4. PG - Program angkutan umum diagram garis (Kunci: B)
+      {
+        no: 4,
+        type: "pg",
+        topic: "Menghitung Persentase Penurunan Kendaraan Pribadi",
+        passage: [
+          "Untuk mengatasi kemacetan rutin di ruas jalan penghubung kawasan permukiman menuju pusat perkantoran dan sekolah, pemerintah kabupaten mengoperasikan armada bus pengumpan (feeder) berjadwal tetap serta menyediakan kantong parkir terpadu (park and ride) di pinggiran kota.",
+          "Petugas pemantau lalu lintas mencatat jumlah rata-rata kendaraan pribadi yang melintasi gerbang utama kota setiap pagi pukul 06.30–08.30 WIB dari tahun 2022 sampai tahun 2026 sebagaimana ditunjukkan pada diagram garis berikut:"
+        ],
+        imageUrl: "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="540" height="245" viewBox="0 0 540 245">
+            <rect width="540" height="245" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="270" y="26" font-family="Arial" font-size="14.5" font-weight="bold" text-anchor="middle" fill="#0f172a">Rata-Rata Kendaraan Pribadi di Jalan Utama (Unit/Pagi)</text>
+            <line x1="70" y1="195" x2="500" y2="195" stroke="#334155" stroke-width="2"/>
+            <line x1="70" y1="45" x2="70" y2="195" stroke="#334155" stroke-width="2"/>
+            <line x1="70" y1="158" x2="500" y2="158" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="70" y1="120" x2="500" y2="120" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="70" y1="82" x2="500" y2="82" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <text x="60" y="199" font-family="Arial" font-size="12" text-anchor="end" fill="#334155">0</text>
+            <text x="60" y="162" font-family="Arial" font-size="12" text-anchor="end" fill="#334155">2.000</text>
+            <text x="60" y="124" font-family="Arial" font-size="12" text-anchor="end" fill="#334155">4.000</text>
+            <text x="60" y="86" font-family="Arial" font-size="12" text-anchor="end" fill="#334155">6.000</text>
+            <polyline fill="none" stroke="#0369a1" stroke-width="3.5" points="110,55 200,82 290,101 380,120 470,135"/>
+            <circle cx="110" cy="55" r="5" fill="#0369a1"/><text x="110" y="46" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">7.500</text>
+            <circle cx="200" cy="82" r="5" fill="#0369a1"/><text x="200" y="72" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">6.000</text>
+            <circle cx="290" cy="101" r="5" fill="#0369a1"/><text x="290" y="91" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">5.000</text>
+            <circle cx="380" cy="120" r="5" fill="#0369a1"/><text x="380" y="110" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">4.000</text>
+            <circle cx="470" cy="135" r="5" fill="#0369a1"/><text x="470" y="125" font-family="Arial" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">3.200</text>
+            <text x="110" y="216" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a">2022</text>
+            <text x="200" y="216" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a">2023</text>
+            <text x="290" y="216" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a">2024</text>
+            <text x="380" y="216" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a">2025</text>
+            <text x="470" y="216" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a">2026</text>
+          </svg>
+        `),
+        imageCaption: "Diagram garis rata-rata jumlah kendaraan pribadi per pagi (2022–2026).",
+        question: "Berdasarkan diagram garis di atas, berapa persentase penurunan jumlah kendaraan pribadi dari tahun 2022 ke tahun 2024?",
+        options: [
+          "25,00%",
+          "33,33%",
+          "46,67%",
+          "57,33%"
+        ],
+        answer: 1,
+        explanation: "Volume kendaraan tahun 2022 = 7.500 unit dan tahun 2024 = 5.000 unit. Besar penurunan = 7.500 - 5.000 = 2.500 unit. Persentase penurunan = (2.500 / 7.500) × 100% = 33,33%."
+      },
+
+      // 5. PGK - Dampak negatif konektivitas (Kunci: A & B)
+      {
+        no: 5,
+        type: "pgk",
+        topic: "Dampak Negatif Peningkatan Konektivitas",
+        passage: [
+          "Beroperasinya jalan bebas hambatan baru yang menghubungkan kawasan agropolitan dengan kota pelabuhan memangkas waktu perjalanan dari dua jam menjadi empat puluh menit. Namun, kemudahan akses di sekitar pintu keluar jalan bebas hambatan memicu pembelian lahan pertanian secara besar-besaran oleh investor properti untuk dibangun gudang logistik dan ruko.",
+          "Selain menyusutnya lahan sawah produktif seluas lebih dari seratus lima puluh hektare dalam dua tahun, jalur penghubung desa yang sempit di sekitar pintu keluar jalan baru tersebut sering mengalami kemacetan panjang dan peningkatan risiko kecelakaan lalu lintas akibat antrean truk kontainer yang melintas."
+        ],
+        question: "Berdasarkan wacana tersebut, pilihlah DUA dampak negatif yang timbul akibat peningkatan konektivitas jalan baru!",
+        options: [
+          "Berkurangnya luasan lahan pertanian subur akibat alih fungsi menjadi bangunan pergudangan dan ruko.",
+          "Meningkatnya kepadatan lalu lintas dan kerawanan kecelakaan pada jalan penghubung desa yang sempit.",
+          "Menurunnya kecepatan distribusi barang antarkota karena waktu tempuh menjadi dua kali lebih lama.",
+          "Hilangnya seluruh minat investor untuk membuka kegiatan usaha di wilayah sekitar jalur transportasi."
+        ],
+        answer: [0, 1],
+        explanation: "Wacana secara langsung memaparkan dua dampak negatif: alih fungsi lahan sawah produktif menjadi gudang/ruko serta kemacetan dan kerawanan kecelakaan di jalan desa yang sempit akibat arus truk."
+      },
+
+      // 6. PGK - Konektivitas dan desa wisata (Kunci: B & D)
+      {
+        no: 6,
+        type: "pgk",
+        topic: "Konektivitas dan Pengembangan Desa Wisata",
+        passage: [
+          "Desa Wisata Nglanggeran dan kawasan perbukitan sekitarnya memiliki potensi wisata alam embung, edukasi cokelat lokal, serta pertunjukan seni tradisional. Setelah pemerintah memperbaiki pelebaran jalan tanjakan, memasang penerangan jalan, dan menyediakan lahan parkir bus pariwisata, jumlah kunjungan wisatawan meningkat pesat pada setiap akhir pekan.",
+          "Ramainya wisatawan mendorong warga setempat membentuk kelompok sadar wisata, membuka puluhan homestay bernuansa rumah adat, serta menjual aneka kuliner tradisional dan kerajinan tangan sehingga pendapatan keluarga meningkat tanpa harus merantau ke luar kota."
+        ],
+        question: "Berdasarkan wacana desa wisata tersebut, pilihlah DUA dampak positif perbaikan konektivitas jalan bagi warga setempat!",
+        options: [
+          "Berkurangnya partisipasi pemuda desa dalam melestarikan kesenian dan budaya lokal.",
+          "Meningkatnya arus kunjungan wisatawan karena akses jalan menuju desa wisata menjadi lebih aman dan lancar.",
+          "Terhentinya aktivitas perkebunan warga karena seluruh lahan diubah menjadi jalan raya.",
+          "Tumbuhnya peluang usaha dan lapangan kerja baru bagi masyarakat melalui pengelolaan homestay dan kuliner."
+        ],
+        answer: [1, 3],
+        explanation: "Perbaikan infrastruktur jalan membuat akses wisatawan mudah dan aman (kunjungan naik) sekaligus memicu tumbuhnya wirausaha warga lokal seperti homestay dan kuliner."
+      },
+
+      // 7. PGK - Dampak positif pelabuhan dan jalan penghubung (Kunci: A & C)
+      {
+        no: 7,
+        type: "pgk",
+        topic: "Dampak Positif Konektivitas Pelabuhan dan Jalan Penghubung",
+        passage: [
+          "Pembangunan pelabuhan pengumpul regional yang terhubung langsung dengan jalan arteri lintas pantai memudahkan pengiriman hasil perikanan laut, rumput laut, serta komoditas perkebunan rakyat menuju pusat industri pengolahan di pulau lain.",
+          "Waktu bongkar muat barang yang jauh lebih singkat menekan biaya logistik secara signifikan, sekaligus memicu berdirinya pabrik es, gudang pendingin ikan, dan usaha jasa ekspedisi di sekitar jalan akses pelabuhan yang menyerap ratusan tenaga kerja lokal."
+        ],
+        question: "Berdasarkan wacana pembangunan pelabuhan dan jalan penghubung tersebut, pilihlah DUA dampak positif bagi perekonomian daerah!",
+        options: [
+          "Mempercepat distribusi komoditas unggulan daerah ke pasar antarpulau dengan biaya logistik lebih hemat.",
+          "Menutup kesempatan usaha masyarakat pesisir karena seluruh pelabuhan dikelola tanpa tenaga kerja lokal.",
+          "Mendorong tumbuhnya usaha pendukung di sekitar kawasan pelabuhan yang membuka lapangan kerja baru.",
+          "Menyebabkan hasil tangkapan nelayan membusuk di dermaga akibat waktu tunggu kapal yang sangat lama."
+        ],
+        answer: [0, 2],
+        explanation: "Integrasi pelabuhan dan jalan arteri memperlancar distribusi barang antarpulau secara efisien serta menumbuhkan industri/jasa pendukung yang menyerap tenaga kerja lokal."
+      },
+
+      // 8. PGK - Konektivitas dan budaya (Kunci: A & D)
+      {
+        no: 8,
+        type: "pgk",
+        topic: "Pengaruh Konektivitas terhadap Budaya Lokal",
+        passage: [
+          "Kemudahan akses transportasi antardaerah serta perluasan jaringan internet hingga ke pelosok desa mempercepat interaksi budaya antara masyarakat desa dan kota. Kelompok kesenian tradisional seperti karawitan dan tari klasik kini rutin diundang tampil di berbagai festival kota serta mampu mempromosikan karyanya melalui kanal video digital.",
+          "Namun, arus informasi global yang masuk tanpa penyaringan juga membuat sebagian generasi muda desa lebih akrab dengan budaya populer asing, sementara minat mempelajari aksara daerah dan tata krama bahasa lokal mulai menurun."
+        ],
+        question: "Berdasarkan wacana pengaruh konektivitas terhadap budaya tersebut, pilihlah DUA pernyataan yang sesuai!",
+        options: [
+          "Konektivitas transportasi dan digital memperluas jangkauan promosi seni tradisional ke masyarakat yang lebih luas.",
+          "Konektivitas membuat masyarakat desa menolak seluruh bentuk teknologi komunikasi modern.",
+          "Kesenian tradisional otomatis punah seluruhnya begitu jaringan jalan dan internet masuk ke desa.",
+          "Terbukanya arus budaya luar berpotensi mengikis penguasaan bahasa dan tradisi lokal jika tidak diimbangi pelestarian budaya."
+        ],
+        answer: [0, 3],
+        explanation: "Konektivitas memberikan peluang promosi seni lokal secara luas, tetapi juga menimbulkan tantangan berupa tergesernya bahasa dan budaya lokal oleh budaya populer asing."
+      },
+
+      // 9. PG - Alur sebab-akibat pembangunan jalan terhadap ekonomi desa (Kunci: B)
+      {
+        no: 9,
+        type: "pg",
+        topic: "Alur Sebab-Akibat Pembangunan Jalan terhadap Ekonomi Desa",
+        passage: [
+          "Pemerintah kabupaten menyelesaikan proyek pengaspalan jalan penghubung menuju sentra kerajinan batik kayu dan topeng tradisional di sebuah desa perbukitan. Sebelum jalan diperbaiki, biaya pengiriman bahan baku kayu dan pemasaran produk ke galeri kota sangat mahal sehingga keuntungan perajin tipis.",
+          "Setelah jalan mulus dan dapat dilalui kendaraan niaga dengan lancar, terjadi rangkaian perubahan positif pada kegiatan ekonomi warga desa tersebut."
+        ],
+        question: "Urutan alur sebab-akibat yang paling logis mengenai pengaruh pembangunan jalan terhadap peningkatan ekonomi desa adalah ....",
+        options: [
+          "Pendapatan perajin naik → jalan desa rusak parah → pembeli menjauh → biaya pengiriman meningkat.",
+          "Akses transportasi lancar → biaya distribusi turun dan pembeli mudah menjangkau sentra → penjualan meningkat → pendapatan warga bertambah.",
+          "Penjualan kerajinan meningkat → jalan penghubung ditutup → bahan baku langka → perajin berhenti berproduksi.",
+          "Biaya distribusi naik tajam → akses jalan diperlebar → harga produk melonjak → seluruh galeri kota tutup."
+        ],
+        answer: 1,
+        explanation: "Urutan logis ekonomi dimulai dari kelancaran transportasi (1), berlanjut pada efisiensi biaya distribusi serta kemudahan akses pembeli (2), peningkatan volume penjualan (3), hingga kenaikan pendapatan masyarakat (4)."
+      },
+
+      // 10. PG - Peran konektivitas dalam sosial simpulan seimbang (Kunci: C)
+      {
+        no: 10,
+        type: "pg",
+        topic: "Evaluasi Dampak Sosial Konektivitas Secara Seimbang",
+        passage: [
+          "Pembangunan jalur transportasi komuter dan jaringan jalan penghubung desa-kota mempermudah warga pinggiran menempuh pendidikan tinggi serta memperoleh layanan kesehatan rujukan di pusat kota tanpa harus berpindah domisili. Pertukaran gagasan juga mendorong meningkatnya kesadaran literasi dan kesehatan masyarakat desa.",
+          "Di sisi lain, jadwal perjalanan komuter yang padat dari pagi hingga malam hari membuat sebagian warga jarang mengikuti pertemuan warga, kerja bakti lingkungan, dan kegiatan sosial kemasyarakatan sehingga ikatan kekeluargaan antarwarga sedikit merenggang."
+        ],
+        question: "Simpulan evaluatif yang paling seimbang dalam menggambarkan dampak positif dan negatif konektivitas pada kehidupan sosial berdasarkan wacana adalah ....",
+        options: [
+          "Pembangunan transportasi komuter hanya menimbulkan kerusakan moral dan hilangnya seluruh tradisi desa sehingga harus dihentikan.",
+          "Konektivitas sosial hanya berdampak pada kemajuan fasilitas rumah sakit tanpa memengaruhi hubungan antartetangga di desa.",
+          "Konektivitas mempermudah akses pendidikan, kesehatan, dan pertukaran wawasan, tetapi juga berisiko mengurangi intensitas interaksi sosial dan gotong royong warga.",
+          "Meningkatnya sikap individualistis di desa sepenuhnya disebabkan oleh kurangnya fasilitas sekolah menengah di wilayah pinggiran."
+        ],
+        answer: 2,
+        explanation: "Simpulan evaluatif yang seimbang merangkum manfaat positif (akses pendidikan, kesehatan, wawasan) sekaligus tantangan negatif (berkurangnya keterlibatan kerja bakti dan solidaritas warga)."
+      },
+
+      // 11. PG - Dampak negatif konektivitas jalan lingkar (Kunci: D)
+      {
+        no: 11,
+        type: "pg",
+        topic: "Dampak Negatif Pembangunan Jalan Lingkar",
+        passage: [
+          "Pembangunan jalan lingkar luar (outer ring road) awalnya dirancang untuk mengalihkan arus kendaraan berat agar tidak memadati pusat kota. Namun, lemahnya pengawasan tata ruang membuat sisi kanan dan kiri jalan lingkar dipenuhi bangunan toko, bengkel, dan akses masuk perumahan baru yang menguruk lahan sawah beririgasi teknis.",
+          "Akibat banyaknya kendaraan yang parkir di bahu jalan serta keluar-masuk bangunan komersial secara langsung ke jalur cepat, jalan lingkar tersebut justru mengalami kemacetan baru pada jam sibuk."
+        ],
+        question: "Berdasarkan wacana di atas, dua masalah utama yang timbul sebagai dampak negatif pembangunan jalan lingkar adalah ....",
+        options: [
+          "Bertambahnya luas lahan sawah produktif dan berkurangnya jumlah bangunan komersial di pinggiran kota.",
+          "Menurunnya minat pedagang membuka usaha dan hilangnya seluruh akses jalan menuju pusat kota.",
+          "Meningkatnya kelancaran arus truk barang dan meluasnya kawasan ruang terbuka hijau di tepi jalan.",
+          "Alih fungsi lahan sawah produktif menjadi kawasan komersial serta munculnya kemacetan baru akibat hambatan samping."
+        ],
+        answer: 3,
+        explanation: "Wacana menjelaskan dua dampak negatif utama: pengurukan sawah irigasi untuk pertokoan/perumahan (alih fungsi lahan) dan kemacetan baru akibat kendaraan parkir serta keluar-masuk di bahu jalan lingkar."
+      },
+
+      // 12. PG - Rekomendasi pengendalian alih fungsi sawah (Kunci: A)
+      {
+        no: 12,
+        type: "pg",
+        topic: "Rekomendasi Pengendalian Alih Fungsi Sawah",
+        passage: [
+          "Pembukaan jalan penghubung baru di kawasan agraris memicu kenaikan harga tanah secara drastis sehingga banyak petani tergoda menjual sawahnya kepada pengembang perumahan dan gudang industri. Jika hal ini terus berlanjut tanpa kendali, daerah tersebut terancam kehilangan lumbung pangan utamanya serta mengalami banjir akibat berkurangnya daerah resapan air.",
+          "Pemerintah daerah berupaya merumuskan langkah kebijakan agar pembangunan konektivitas tetap mendukung ekonomi tanpa mengorbankan ketahanan pangan."
+        ],
+        question: "Rekomendasi kebijakan pengendalian alih fungsi lahan sawah yang paling tepat dan berkelanjutan adalah ....",
+        options: [
+          "Menetapkan zona Lahan Pertanian Pangan Berkelanjutan (LP2B) dengan larangan izin mendirikan bangunan serta memberi insentif keringanan pajak dan bantuan sarana tani bagi pemilik sawah.",
+          "Membongkar jalan penghubung yang sudah selesai dibangun agar harga jual tanah di desa kembali jatuh.",
+          "Melarang petani menjual hasil panennya ke luar kecamatan agar lahan pertanian tidak diminati investor.",
+          "Mengubah seluruh sisa lahan pertanian menjadi kawasan pergudangan agar pendapatan pajak bangunan meningkat."
+        ],
+        answer: 0,
+        explanation: "Pengendalian alih fungsi lahan memerlukan perlindungan hukum tata ruang (penetapan LP2B/zona hijau permanen) yang diimbangi insentif ekonomi agar petani tetap sejahtera mengelola sawahnya."
+      },
+
+      // 13. PG - Konektivitas digital (Kunci: C)
+      {
+        no: 13,
+        type: "pg",
+        topic: "Penerapan Konsep Konektivitas Digital",
+        passage: [
+          "Kelompok perajin anyaman bambu dan tas mendong di Kecamatan Moyudan sebelumnya hanya mengandalkan penjualan di pasar lokal setiap hari pasaran sehingga omzet mereka terbatas. Setelah mengikuti pelatihan pemasaran daring, para perajin mulai memasarkan produknya melalui lokapasar (marketplace) dan siaran langsung media sosial.",
+          "Kini pesanan kerajinan datang dari berbagai provinsi di luar Pulau Jawa dan dikirimkan secara rutin menggunakan layanan ekspedisi logistik yang terintegrasi dengan aplikasi penjualan."
+        ],
+        question: "Konsep konektivitas digital yang tercermin dalam keberhasilan kelompok perajin tersebut adalah ....",
+        options: [
+          "Penggantian seluruh tenaga kerja perajin manusia dengan mesin pabrik otomatis di kawasan industri.",
+          "Pembatasan penjualan produk kerajinan hanya untuk pembeli yang datang langsung ke balai desa.",
+          "Pemanfaatan jaringan internet dan platform niaga elektronik untuk mengatasi hambatan jarak geografis sehingga jangkauan pasar meluas secara nasional.",
+          "Penutupan seluruh pasar tradisional di kecamatan karena transaksi tunai sudah tidak diperbolehkan."
+        ],
+        answer: 2,
+        explanation: "Konektivitas digital menghubungkan produsen lokal dengan konsumen lintas pulau melalui jaringan internet, lokapasar, dan sistem logistik digital tanpa terhalang batas geografis."
+      },
+
+      // 14. PG - Prioritas pembangunan konektivitas (Kunci: B)
+      {
+        no: 14,
+        type: "pg",
+        topic: "Pengambilan Keputusan Prioritas Pembangunan Konektivitas",
+        passage: [
+          "Dana pembangunan infrastruktur tahun ini hanya mencukupi untuk membiayai pengaspalan penuh jalan utama di satu desa. Desa Karangrejo berjarak 16 km dari pasar induk, akses jalannya berupa tanah berbatu rusak berat yang sering putus saat hujan, dan dihuni 580 keluarga petani sayur yang panen setiap minggu.",
+          "Sementara itu, Desa Sumberharjo berjarak 3 km dari pasar induk, jalan utamanya sudah beraspal lama dan masih dapat dilalui mobil dengan lancar, serta dihuni oleh 130 keluarga petani."
+        ],
+        question: "Berdasarkan prinsip efisiensi ekonomi dan pemerataan pelayanan publik, desa yang paling tepat diprioritaskan beserta alasannya adalah ....",
+        options: [
+          "Desa Sumberharjo, karena jaraknya sangat dekat dengan pasar sehingga pengerjaan aspal dapat selesai dalam dua hari.",
+          "Desa Karangrejo, karena kondisi jalannya rusak berat menghambat distribusi pangan dan jumlah warga petani yang menerima manfaat jauh lebih besar.",
+          "Desa Sumberharjo, karena jumlah penduduknya sedikit sehingga jalan beraspal tidak akan cepat rusak.",
+          "Desa Karangrejo, karena letaknya yang jauh membuat warga desa tersebut tidak memerlukan layanan transportasi menuju pasar."
+        ],
+        answer: 1,
+        explanation: "Prioritas pembangunan infrastruktur publik didasarkan pada tingkat urgensi kerusakan akses serta besarnya dampak manfaat sosial-ekonomi bagi masyarakat luas (580 KK vs 130 KK)."
+      },
+
+      // 15. Benar-Salah - Perbedaan bank dan LKBB (Kunci: Benar, Salah, Benar)
+      {
+        no: 15,
+        type: "bs",
+        topic: "Perbedaan Bank dan Lembaga Keuangan Bukan Bank (LKBB)",
+        passage: [
+          "Dalam sistem keuangan Indonesia, lembaga keuangan terbagi menjadi lembaga keuangan bank (seperti bank umum dan BPR) serta lembaga keuangan bukan bank (seperti perusahaan asuransi, dana pensiun, pegadaian, dan perusahaan pembiayaan).",
+          "Perbedaan mendasar kedua kelompok lembaga ini terletak pada cara penghimpunan dana dari masyarakat. Bank menghimpun dana secara langsung dalam bentuk simpanan tabungan, giro, dan deposito, sedangkan lembaga keuangan bukan bank menghimpun dana secara tidak langsung melalui premi, iuran pensiun, atau penjualan surat berharga."
+        ],
+        question: "Tentukan apakah setiap pernyataan berikut BENAR atau SALAH berdasarkan konsep perbedaan bank dan lembaga keuangan bukan bank!",
+        items: [
+          {
+            statement: "Bank umum berwenang menghimpun dana langsung dari masyarakat dalam bentuk simpanan tabungan, giro, dan deposito.",
+            correct: "Benar"
+          },
+          {
+            statement: "Perusahaan asuransi dan pegadaian diperbolehkan membuka rekening giro dan menerbitkan buku tabungan harian bagi nasabah.",
+            correct: "Salah"
+          },
+          {
+            statement: "Lembaga keuangan bukan bank menghimpun dana masyarakat secara tidak langsung, antara lain melalui pembayaran premi asuransi atau iuran dana pensiun.",
+            correct: "Benar"
+          }
+        ],
+        explanation: "Pernyataan 1 Benar (tabungan, giro, deposito adalah produk penghimpunan dana langsung perbankan). Pernyataan 2 Salah (LKBB dilarang menghimpun dana dalam bentuk tabungan/giro). Pernyataan 3 Benar (LKBB menghimpun dana melalui premi, iuran, atau surat berharga)."
+      },
+
+      // 16. PG - Klasifikasi LKBB (Kunci: D)
+      {
+        no: 16,
+        type: "pg",
+        topic: "Klasifikasi Lembaga Keuangan Bukan Bank",
+        passage: [
+          "Siswa kelas VIII melakukan observasi lapangan mengenai berbagai lembaga jasa keuangan yang beroperasi di sekitar pusat kecamatan. Mereka menemukan kantor Bank Rakyat Indonesia (BRI), Bank BPD DIY, PT Pegadaian, Perusahaan Asuransi Jiwa, dan Lembaga Dana Pensiun.",
+          "Guru IPS meminta siswa mengelompokkan lembaga-lembaga yang termasuk kategori Lembaga Keuangan Bukan Bank (LKBB) sesuai peraturan sistem keuangan di Indonesia."
+        ],
+        question: "Kelompok lembaga keuangan berikut ini yang seluruhnya termasuk Lembaga Keuangan Bukan Bank (LKBB) adalah ....",
+        options: [
+          "Bank BPD DIY, Bank Mandiri, dan PT Pegadaian",
+          "Bank Rakyat Indonesia (BRI), Perusahaan Asuransi, dan Bank BNI",
+          "Bank Perkreditan Rakyat (BPR), Dana Pensiun, dan Bank Syariah Indonesia",
+          "PT Pegadaian, Perusahaan Asuransi, dan Lembaga Dana Pensiun"
+        ],
+        answer: 3,
+        explanation: "PT Pegadaian, Perusahaan Asuransi, dan Dana Pensiun merupakan Lembaga Keuangan Bukan Bank (LKBB), sedangkan BRI, BPD DIY, Mandiri, BNI, BPR, dan BSI adalah lembaga keuangan bank."
+      },
+
+      // 17. PGK - Cara penghimpunan dana oleh LKBB (Kunci: B & C)
+      {
+        no: 17,
+        type: "pgk",
+        topic: "Cara Penghimpunan Dana oleh Lembaga Keuangan Bukan Bank",
+        passage: [
+          "Banyak keluarga muda dan pekerja mandiri kini memanfaatkan layanan lembaga keuangan bukan bank untuk merencanakan perlindungan risiko kesehatan serta persiapan hari tua. Mereka membayarkan sejumlah dana secara berkala sesuai perjanjian polis asuransi maupun kepesertaan program pensiun.",
+          "Dana yang terhimpun dari para peserta tersebut dikelola oleh lembaga keuangan bukan bank ke dalam portofolio investasi aman agar dapat memberikan manfaat perlindungan maupun santunan hari tua di masa depan."
+        ],
+        question: "Berdasarkan wacana di atas, pilihlah DUA cara penghimpunan dana yang dilakukan oleh lembaga keuangan bukan bank!",
+        options: [
+          "Membuka rekening tabungan harian dengan fasilitas kartu ATM dan buku tabungan.",
+          "Menghimpun dana melalui pembayaran premi secara berkala dari nasabah pemegang polis asuransi.",
+          "Menghimpun dana melalui setoran iuran rutin peserta program jaminan hari tua pada lembaga dana pensiun.",
+          "Menerima simpanan giro dan menerbitkan bilyet deposito berjangka perbankan."
+        ],
+        answer: [1, 2],
+        explanation: "Lembaga keuangan bukan bank (LKBB) menghimpun dana secara tidak langsung melalui premi asuransi dan iuran rutin peserta dana pensiun, bukan lewat rekening tabungan, giro, atau deposito bank."
+      },
+
+      // 18. Menjodohkan - Jenis bank menurut kepemilikan (Kunci sesuai pasangan)
+      {
+        no: 18,
+        type: "match",
+        topic: "Pengelompokan Jenis Bank Menurut Kepemilikannya",
+        passage: [
+          "Berdasarkan kepemilikan modalnya, bank umum di Indonesia dikelompokkan menjadi bank milik pemerintah pusat (BUMN), bank milik pemerintah daerah (BPD), bank milik swasta nasional, dan bank milik asing.",
+          "Setiap jenis bank tersebut beroperasi di bawah pengawasan Otoritas Jasa Keuangan (OJK) dan melayani kebutuhan transaksi masyarakat, pelaku UMKM, maupun perusahaan berskala besar."
+        ],
+        question: "Jodohkanlah nama bank di kolom kiri dengan kelompok kepemilikannya yang tepat di kolom kanan!",
+        pairs: [
+          { left: "Bank Rakyat Indonesia (BRI) dan Bank Mandiri", right: "Bank Milik Pemerintah Pusat (BUMN)" },
+          { left: "Bank BPD DIY dan Bank Jatim", right: "Bank Milik Pemerintah Daerah (BPD)" },
+          { left: "Bank Central Asia (BCA) dan Bank Permata", right: "Bank Milik Swasta Nasional" },
+          { left: "Standard Chartered Bank dan Citibank", right: "Bank Milik Asing" }
+        ],
+        optionsRight: [
+          "Bank Milik Pemerintah Pusat (BUMN)",
+          "Bank Milik Pemerintah Daerah (BPD)",
+          "Bank Milik Swasta Nasional",
+          "Bank Milik Asing"
+        ],
+        explanation: "BRI dan Bank Mandiri adalah bank BUMN milik pemerintah pusat; Bank BPD DIY dan Bank Jatim milik pemerintah provinsi (BPD); BCA dan Bank Permata milik swasta nasional; Standard Chartered dan Citibank merupakan cabang bank milik asing."
+      },
+
+      // 19. PG - Peran lembaga keuangan dalam pembangunan ekonomi (Kunci: A)
+      {
+        no: 19,
+        type: "pg",
+        topic: "Peran Lembaga Keuangan bagi Pembangunan Ekonomi Daerah",
+        passage: [
+          "Pelaku UMKM olahan keripik dan camilan tradisional di Kabupaten Sleman memperoleh fasilitas pembiayaan Kredit Usaha Rakyat (KUR) berbunga ringan dari bank daerah. Dengan tambahan modal tersebut, para pelaku usaha mampu membeli mesin pengemas modern dan meningkatkan kapasitas produksi hingga dua kali lipat.",
+          "Peningkatan skala usaha tersebut juga mendorong para pemilik UMKM merekrut puluhan pemuda setempat sebagai tenaga kerja bagian produksi dan pemasaran."
+        ],
+        question: "Berdasarkan wacana tersebut, peran utama lembaga keuangan dalam pembangunan ekonomi daerah adalah ....",
+        options: [
+          "Menyalurkan pembiayaan modal produktif yang meningkatkan kapasitas usaha UMKM serta memperluas penyerapan tenaga kerja lokal.",
+          "Mengambil alih pengelolaan seluruh usaha makanan ringan warga agar menjadi milik pemerintah daerah.",
+          "Membatasi distribusi produk UMKM agar tidak dijual keluar wilayah kabupaten.",
+          "Menaikkan biaya administrasi pinjaman agar pelaku usaha mengurangi jumlah pekerjanya."
+        ],
+        answer: 0,
+        explanation: "Lembaga keuangan berperan menyalurkan dana dari pihak kelebihan dana kepada pelaku usaha produktif (UMKM), sehingga produksi berkembang dan lapangan kerja bertambah."
+      },
+
+      // 20. PG - Menghitung persentase peningkatan tenaga kerja UMKM (Kunci: C)
+      {
+        no: 20,
+        type: "pg",
+        topic: "Perhitungan Persentase Peningkatan Tenaga Kerja UMKM",
+        passage: [
+          "Dinas Koperasi dan UKM bersama perbankan daerah mengevaluasi dampak penyaluran kredit modal kerja mikro terhadap penyerapan tenaga kerja pada sentra industri kecil di wilayah kabupaten selama tahun 2024 dan 2025.",
+          "Data perkembangan penyaluran pembiayaan dan jumlah pekerja yang terserap disajikan pada tabel berikut:"
+        ],
+        tableHtml: `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Indikator Evaluasi</th>
+                <th>Tahun 2024</th>
+                <th>Tahun 2025</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Penyaluran Kredit UMKM</td><td>Rp10,0 Miliar</td><td>Rp18,5 Miliar</td></tr>
+              <tr><td>Jumlah Tenaga Kerja Terserap</td><td>1.500 orang</td><td>1.875 orang</td></tr>
+            </tbody>
+          </table>
+        `,
+        question: "Berdasarkan data tabel di atas, berapa persentase peningkatan jumlah tenaga kerja yang terserap dari tahun 2024 ke tahun 2025?",
+        options: [
+          "15%",
+          "20%",
+          "25%",
+          "35%"
+        ],
+        answer: 2,
+        explanation: "Pertambahan tenaga kerja = 1.875 - 1.500 = 375 orang. Persentase peningkatan = (375 / 1.500) × 100% = 25%."
+      },
+
+      // 21. PG - Pemilihan lembaga keuangan menabung dan meminjam modal (Kunci: B)
+      {
+        no: 21,
+        type: "pg",
+        topic: "Keputusan Memilih Lembaga Keuangan yang Tepat",
+        passage: [
+          "Bu Wulan mengelola toko bahan kue dan perlengkapan kemasan di dekat pasar kecamatan. Ia membutuhkan tempat penyimpanan uang hasil penjualan harian yang aman dan mudah ditarik setiap saat melalui ATM atau aplikasi seluler untuk membayar pemasok barang.",
+          "Pada saat yang sama, Bu Wulan berencana mengajukan pinjaman modal kerja sebesar Rp30.000.000,00 dengan bunga terjangkau untuk menambah stok barang menjelang hari raya."
+        ],
+        question: "Lembaga keuangan yang paling tepat dipilih Bu Wulan untuk memenuhi kedua kebutuhan tersebut secara sekaligus adalah ....",
+        options: [
+          "Perusahaan asuransi jiwa, karena melayani penyimpanan uang harian dan penarikan tunai di mesin ATM.",
+          "Bank umum penyalur kredit usaha, karena menyediakan rekening tabungan likuid sekaligus layanan pinjaman modal kerja.",
+          "Lembaga dana pensiun, karena memberikan pinjaman modal dagang jangka pendek tanpa syarat usia pensiun.",
+          "Perusahaan pembiayaan kendaraan, karena khusus mengelola tabungan harian pedagang pasar."
+        ],
+        answer: 1,
+        explanation: "Bank umum memiliki fungsi utama menghimpun simpanan tabungan yang likuid sekaligus menyalurkan kredit modal usaha (seperti KUR), sehingga sesuai dengan kebutuhan Bu Wulan."
+      },
+
+      // 22. PG - Koperasi simpan pinjam vs bank umum (Kunci: D)
+      {
+        no: 22,
+        type: "pg",
+        topic: "Perbandingan Koperasi Simpan Pinjam dan Bank Umum Komersial",
+        passage: [
+          "Para warga dan pelaku usaha mikro di sebuah kelurahan membentuk Koperasi Simpan Pinjam (KSP) Guyub Rukun untuk membantu pembiayaan usaha para anggotanya. Modal koperasi dihimpun dari simpanan pokok dan simpanan wajib seluruh anggota.",
+          "Setiap akhir tahun buku, keuntungan bersih koperasi yang disebut Sisa Hasil Usaha (SHU) dibagikan kembali kepada para anggota sesuai besarnya simpanan dan jasa transaksi masing-masing anggota."
+        ],
+        question: "Keunggulan khas koperasi simpan pinjam dibandingkan dengan bank umum komersial berdasarkan wacana tersebut adalah ....",
+        options: [
+          "Memiliki kewenangan mencetak uang kertas dan mengatur nilai tukar mata uang asing.",
+          "Seluruh keuntungan usaha dimiliki secara penuh oleh pemilik modal terbesar di luar anggota.",
+          "Melayani pinjaman tanpa batas maksimal kepada masyarakat umum yang bukan anggota koperasi.",
+          "Dikelola berdasarkan asas kekeluargaan oleh anggota dan untuk anggota, serta keuntungan (SHU) dibagikan kembali kepada anggota."
+        ],
+        answer: 3,
+        explanation: "Ciri utama koperasi simpan pinjam dibanding bank komersial adalah asas kekeluargaan dan keanggotaan: pemilik sekaligus pengguna jasa adalah anggota, dan laba bersih (SHU) dikembalikan kepada anggota."
+      },
+
+      // 23. PG - Pemilihan lembaga gadai dana mendesak (Kunci: A)
+      {
+        no: 23,
+        type: "pg",
+        topic: "Keputusan Memilih Lembaga Gadai untuk Dana Mendesak",
+        passage: [
+          "Pak Arman membutuhkan dana tunai sebesar Rp5.000.000,00 pada hari ini juga untuk biaya perbaikan kendaraan operasional usahanya yang rusak mendadak. Ia memiliki perhiasan emas seberat delapan gram, namun tidak ingin menjualnya karena merupakan simpanan keluarga.",
+          "Pak Arman berencana menebus kembali perhiasan tersebut dalam waktu satu bulan setelah menerima pembayaran proyek kerjanya."
+        ],
+        question: "Lembaga keuangan resmi yang paling tepat dipilih Pak Arman agar memperoleh dana tunai secara cepat pada hari yang sama tanpa kehilangan hak milik atas emasnya adalah ....",
+        options: [
+          "PT Pegadaian (Persero), karena pencairan pinjaman berlangsung cepat dengan jaminan barang bergerak berharga yang dapat ditebus kembali.",
+          "Perusahaan dana pensiun, karena melayani gadai perhiasan emas masyarakat dalam hitungan menit.",
+          "Bursa efek (pasar modal), karena memberikan pinjaman tunai harian dengan jaminan perhiasan keluarga.",
+          "Perusahaan asuransi kerugian, karena mencairkan pinjaman uang tunai tanpa kewajiban pelunasan."
+        ],
+        answer: 0,
+        explanation: "PT Pegadaian menyalurkan pinjaman secara cepat dengan jaminan barang bergerak berharga (hukum gadai), dan barang jaminan tetap menjadi milik nasabah setelah pinjaman dilunasi."
+      },
+
+      // 24. PG - Pinjaman online ilegal (Kunci: C)
+      {
+        no: 24,
+        type: "pg",
+        topic: "Evaluasi Tindakan Menghindari Pinjaman Online Ilegal",
+        passage: [
+          "Sebuah laporan media memberitakan sejumlah warga mengalami tekanan penagihan kasar serta penyebaran data kontak ponsel setelah meminjam uang melalui aplikasi pinjaman daring tidak resmi yang tautannya dikirim lewat pesan singkat. Bunga dan denda keterlambatan aplikasi tersebut membengkak berkali-kali lipat dalam hitungan minggu.",
+          "Otoritas Jasa Keuangan (OJK) mengingatkan masyarakat agar berhati-hati dan memastikan legalitas sebelum mengajukan pinjaman berbasis aplikasi."
+        ],
+        question: "Tindakan paling tepat yang harus dilakukan masyarakat agar terhindar dari jeratan pinjaman daring ilegal adalah ....",
+        options: [
+          "Mengunduh semua aplikasi pinjaman yang menawarkan pencairan tanpa syarat melalui tautan pesan singkat.",
+          "Menutup utang pada satu aplikasi ilegal dengan meminjam dana pada aplikasi ilegal lainnya.",
+          "Memastikan penyelenggara pinjaman terdaftar dan berizin resmi di OJK, mengukur kemampuan mencicil, serta menolak izin akses kontak pribadi yang tidak wajar.",
+          "Memberikan akses penuh terhadap galeri foto dan daftar nomor telepon keluarga demi mempercepat pencairan."
+        ],
+        answer: 2,
+        explanation: "Masyarakat wajib memverifikasi izin resmi OJK, memperhitungkan kemampuan bayar cicilan secara rasional, dan melindungi data pribadi dari penyalahgunaan aplikasi ilegal."
+      },
+
+      // 25. PG - Bank Syariah vs Bank Konvensional (Kunci: B)
+      {
+        no: 25,
+        type: "pg",
+        topic: "Perbedaan Bank Konvensional dengan Bank Syariah",
+        passage: [
+          "Masyarakat dapat memilih layanan bank konvensional maupun bank syariah yang keduanya diawasi oleh OJK dan dijamin oleh LPS. Di bank konvensional, imbal hasil simpanan maupun pinjaman ditetapkan berdasarkan persentase suku bunga.",
+          "Sebaliknya, pada bank syariah, seluruh penghimpunan dan penyaluran dana dijalankan berdasarkan akad sesuai prinsip syariah di bawah pengawasan Dewan Pengawas Syariah sehingga terhindar dari praktik riba."
+        ],
+        question: "Perbedaan prinsip operasional paling mendasar antara bank konvensional dan bank syariah terletak pada ....",
+        options: [
+          "Bank konvensional tidak diawasi oleh OJK, sedangkan bank syariah tidak dijamin oleh Lembaga Penjamin Simpanan.",
+          "Bank konvensional menggunakan sistem suku bunga, sedangkan bank syariah menggunakan sistem bagi hasil (nisbah), margin jual beli, atau sewa berbasis akad syariah.",
+          "Bank syariah hanya melayani transaksi di tempat ibadah, sedangkan bank konvensional hanya melayani perusahaan asing.",
+          "Bank konvensional tidak menyalurkan pembiayaan UMKM, sedangkan bank syariah tidak menyediakan layanan transfer."
+        ],
+        answer: 1,
+        explanation: "Perbedaan mendasar kedua jenis bank tersebut terletak pada mekanisme imbal hasil: sistem bunga pada bank konvensional versus sistem bagi hasil dan margin akad syariah pada bank syariah."
+      },
+
+      // 26. PG - Fungsi lembaga keuangan dalam kehidupan sehari-hari (Kunci: D)
+      {
+        no: 26,
+        type: "pg",
+        topic: "Simpulan Fungsi Lembaga Keuangan dalam Kehidupan Sehari-hari",
+        passage: [
+          "Setiap bulan keluarga Pak Ridwan menabung sebagian gaji di bank untuk biaya pendidikan anak, sementara tetangganya memperoleh kredit modal usaha bengkel dari bank tersebut. Di sisi lain, warga juga memanfaatkan layanan transfer nontunai untuk membayar tagihan listrik serta mengikuti program asuransi kesehatan untuk perlindungan risiko sakit."
+        ],
+        question: "Simpulan paling komprehensif mengenai fungsi lembaga keuangan dalam kehidupan masyarakat berdasarkan wacana di atas adalah ....",
+        options: [
+          "Menetapkan harga barang kebutuhan pokok di pasar tradisional dan mengatur kuota impor pangan.",
+          "Mengumpulkan pajak negara untuk membangun jalan tol antarprovinsi secara langsung.",
+          "Membatasi warga agar tidak membelanjakan uang tabungan untuk kegiatan usaha produktif.",
+          "Menghimpun dana masyarakat, menyalurkan pembiayaan usaha, memperlancar sistem pembayaran, dan menyediakan sarana pengelolaan risiko."
+        ],
+        answer: 3,
+        explanation: "Wacana menggambarkan empat fungsi utama lembaga keuangan: penghimpunan dana (tabungan), penyaluran dana (kredit usaha), kelancaran sistem pembayaran (transfer/tagihan), dan pengalihan risiko (asuransi)."
+      },
+
+      // 27. PGK - Perusahaan pembiayaan / leasing (Kunci: A & D)
+      {
+        no: 27,
+        type: "pgk",
+        topic: "Pertimbangan Ekonomis Memilih Perusahaan Pembiayaan (Leasing)",
+        passage: [
+          "Mas Galih berencana membeli satu unit mobil boks kecil secara angsuran melalui perusahaan pembiayaan (leasing) guna memperluas usaha distribusi air minum kemasan. Sebelum menandatangani perjanjian pembiayaan, ia membandingkan rincian uang muka, suku bunga efektif, biaya asuransi, dan tenor angsuran dari beberapa perusahaan pembiayaan resmi.",
+          "Ia juga menghitung rata-rata keuntungan bersih bulanan usahanya agar cicilan kendaraan tidak mengganggu kebutuhan pokok keluarga."
+        ],
+        question: "Berdasarkan kasus tersebut, pilihlah DUA pertimbangan ekonomis yang paling rasional sebelum memilih layanan perusahaan pembiayaan (leasing)!",
+        options: [
+          "Menyesuaikan besaran angsuran bulanan dengan kemampuan arus kas pendapatan agar terhindar dari risiko gagal bayar.",
+          "Memilih jangka waktu angsuran terpanjang tanpa memperhitungkan total beban bunga yang harus dibayar.",
+          "Mengabaikan status izin OJK dan isi kontrak perjanjian asalkan uang muka yang diminta sangat kecil.",
+          "Membandingkan total bunga efektif, biaya administrasi, dan ketentuan denda antarlembaga pembiayaan yang terdaftar resmi di OJK."
+        ],
+        answer: [0, 3],
+        explanation: "Keputusan rasional dalam menggunakan jasa leasing adalah menyesuaikan cicilan dengan arus kas pendapatan (mencegah gagal bayar) serta membandingkan transparansi biaya dan legalitas OJK."
+      },
+
+      // 28. PG - Deforestasi & Karhutla di Kalimantan dan Sumatra (Kunci: B)
+      {
+        no: 28,
+        type: "pg",
+        topic: "Evaluasi Kasus Karhutla dan Deforestasi",
+        passage: [
+          "Kebakaran hutan dan lahan (karhutla) di beberapa provinsi di Pulau Sumatra dan Kalimantan sering meningkat pada musim kemarau panjang akibat praktik pembukaan lahan perkebunan dengan cara membakar. Cara tersebut dipilih oknum tidak bertanggung jawab karena biaya operasionalnya dianggap jauh lebih murah dibandingkan pembukaan lahan secara mekanis.",
+          "Asap tebal yang ditimbulkan tidak hanya memusnahkan keanekaragaman hayati hutan, tetapi juga mengganggu transportasi udara dan memicu infeksi saluran pernapasan pada masyarakat."
+        ],
+        question: "Berdasarkan wacana di atas, evaluasi penyebab utama dan langkah pencegahan paling mendasar terhadap karhutla adalah ....",
+        options: [
+          "Kebakaran sepenuhnya dipicu oleh gesekan ranting pohon alami sehingga tidak dapat dicegah oleh pemerintah.",
+          "Kebakaran dipicu oleh pembukaan lahan dengan cara membakar demi menghemat biaya, sehingga diperlukan penegakan hukum tegas dan kewajiban pembukaan lahan tanpa bakar (PLTB).",
+          "Deforestasi terjadi karena populasi satwa liar memakan habis pepohonan hutan dalam waktu singkat.",
+          "Penanganan kabut asap cukup dilakukan dengan menutup sekolah tanpa perlu menindak pembakar lahan."
+        ],
+        answer: 1,
+        explanation: "Penyebab dominan karhutla di Sumatra dan Kalimantan adalah land clearing dengan api yang murah, sehingga solusi mendasarnya adalah penegakan hukum yang tegas dan penerapan teknik Pembukaan Lahan Tanpa Bakar (PLTB)."
+      },
+
+      // 29. PG - Kerusakan terumbu karang & overfishing (Kunci: C)
+      {
+        no: 29,
+        type: "pg",
+        topic: "Kerusakan Terumbu Karang dan Penangkapan Ikan Berlebih",
+        passage: [
+          "Para nelayan tradisional di kawasan pesisir mengeluhkan makin sulitnya memperoleh ikan di perairan dekat pantai dalam lima tahun terakhir. Kajian kelautan menunjukkan bahwa penggunaan bom ikan dan racun potasium telah menghancurkan terumbu karang yang menjadi tempat pemijahan serta berlindung ikan-ikan karang.",
+          "Selain itu, pengoperasian jaring pukat harimau (trawl) secara berlebihan oleh kapal besar mengeruk ikan hingga ukuran anakan sehingga populasi ikan tidak sempat berkembang biak."
+        ],
+        question: "Analisis hubungan sebab-akibat yang paling tepat antara kerusakan terumbu karang, penangkapan ikan berlebih, dan pendapatan nelayan tradisional adalah ....",
+        options: [
+          "Penggunaan bom ikan mempercepat pertumbuhan terumbu karang baru sehingga ikan berpindah ke laut dalam.",
+          "Penangkapan ikan secara berlebihan membuat harga ikan melonjak sehingga nelayan tradisional makin sejahtera.",
+          "Hancurnya terumbu karang merusak habitat pemijahan ikan dan pukat harimau memutus regenerasi ikan, sehingga stok ikan pesisir menyusut dan biaya melaut nelayan tradisional meningkat.",
+          "Menurunnya tangkapan nelayan tradisional semata-mata disebabkan oleh menurunnya suhu air laut pada malam hari."
+        ],
+        answer: 2,
+        explanation: "Terumbu karang adalah tempat pemijahan dan asuhan ikan muda. Kerusakan karang ditambah pengerukan ikan anakan (overfishing) memutus regenerasi populasi ikan di pesisir sehingga merugikan nelayan kecil."
+      },
+
+      // 30. PGK - Alih fungsi lahan pertanian menjadi industri/perumahan (Kunci: B & C)
+      {
+        no: 30,
+        type: "pgk",
+        topic: "Penyelesaian Masalah Alih Fungsi Lahan Pertanian",
+        passage: [
+          "Pertumbuhan kawasan industri dan permukiman baru di wilayah pinggiran kota menyebabkan ratusan hektare sawah subur beralih fungsi setiap tahun. Banyak petani menjual sawahnya karena biaya pupuk dan tenaga kerja terus meningkat sementara harga gabah saat panen raya sering turun.",
+          "Akibatnya, produksi pangan lokal menyusut dan banyak buruh tani kehilangan mata pencaharian."
+        ],
+        question: "Berdasarkan kasus alih fungsi lahan tersebut, pilihlah DUA solusi terpadu yang paling efektif untuk menjaga kelestarian lahan pertanian!",
+        options: [
+          "Mengubah seluruh sisa lahan sawah menjadi kompleks pabrik agar petani beralih menjadi buruh industri.",
+          "Menegakkan peraturan Rencana Tata Ruang Wilayah (RTRW) untuk melarang pembangunan pabrik dan perumahan di zona pertanian produktif.",
+          "Meningkatkan kesejahteraan petani melalui subsidi sarana produksi, modernisasi alat tani, dan jaminan harga beli gabah yang layak.",
+          "Mempermudah izin pengurukan sawah irigasi asalkan pengembang membayar pajak reklame."
+        ],
+        answer: [1, 2],
+        explanation: "Pengendalian alih fungsi lahan harus menggabungkan penegakan aturan zonasi tata ruang (RTRW/LP2B) dan peningkatan kesejahteraan ekonomi petani agar bertani tetap menguntungkan."
+      },
+
+      // 31. PG - Perubahan iklim: banjir, longsor, dan kekeringan (Kunci: A)
+      {
+        no: 31,
+        type: "pg",
+        topic: "Analisis Dampak Perubahan Iklim di Indonesia",
+        passage: [
+          "Laporan iklim nasional menunjukkan meningkatnya kejadian cuaca ekstrem di Indonesia dalam satu dekade terakhir. Pada musim hujan, curah hujan berintensitas sangat tinggi turun dalam durasi singkat sehingga memicu banjir bandang dan tanah longsor di wilayah perbukitan.",
+          "Sebaliknya, saat musim kemarau yang diperkuat fenomena El Nino, banyak daerah sentra pertanian mengalami kekeringan panjang yang menyebabkan gagal panen serta krisis air bersih."
+        ],
+        question: "Bagaimana keterkaitan antara perubahan iklim global dengan meningkatnya bencana banjir, longsor, dan kekeringan di Indonesia?",
+        options: [
+          "Pemanasan global mengganggu keseimbangan siklus hidrologi dan suhu muka laut sehingga memicu hujan ekstrem penyebab banjir/longsor serta memperparah kekeringan saat kemarau.",
+          "Perubahan iklim hanya memengaruhi aktivitas gunung api bawah laut tanpa berdampak pada curah hujan di daratan.",
+          "Banjir bandang dan kekeringan panjang sepenuhnya disebabkan oleh pergerakan lempeng tektonik bumi.",
+          "Fenomena El Nino meningkatkan curah hujan harian sepanjang tahun sehingga petani tidak pernah kekurangan air."
+        ],
+        answer: 0,
+        explanation: "Perubahan iklim memanaskan suhu atmosfer dan laut sehingga mengacaukan siklus hidrologi: penguapan berlebih memicu hujan ekstrem (banjir/longsor) di satu waktu dan kekeringan panjang di waktu lain."
+      },
+
+      // 32. Menjodohkan - Potensi SDA berbagai daerah (Kunci sesuai pasangan)
+      {
+        no: 32,
+        type: "match",
+        topic: "Mencocokkan Daerah dengan Sumber Daya Alam Unggulannya",
+        passage: [
+          "Perbedaan kondisi geologis dan bentang alam di kepulauan Indonesia menghasilkan keragaman potensi sumber daya alam unggulan di tiap wilayah. Sebagian daerah kaya akan barang tambang mineral dan energi fosil, sementara wilayah kepulauan lainnya terkenal sebagai penghasil rempah-rempah bernilai tinggi.",
+          "Pemetaan potensi unggulan daerah ini menjadi dasar penting dalam pengembangan industri pengolahan dalam negeri dan perdagangan antarpulau."
+        ],
+        question: "Jodohkanlah nama daerah di kolom kiri dengan sumber daya alam unggulannya yang paling tepat di kolom kanan!",
+        pairs: [
+          { left: "Kabupaten Bangka dan Belitung", right: "Timah" },
+          { left: "Kabupaten Mimika (Papua Tengah)", right: "Tembaga dan Emas" },
+          { left: "Kabupaten Kutai Kartanegara (Kalimantan Timur)", right: "Batu Bara dan Gas Alam" },
+          { left: "Kepulauan Banda dan Ternate (Maluku)", right: "Rempah-rempah (Pala dan Cengkih)" }
+        ],
+        optionsRight: [
+          "Timah",
+          "Tembaga dan Emas",
+          "Batu Bara dan Gas Alam",
+          "Rempah-rempah (Pala dan Cengkih)"
+        ],
+        explanation: "Bangka Belitung merupakan penghasil timah utama; Mimika kaya akan tembaga dan emas; Kutai Kartanegara memiliki cadangan batu bara dan gas alam besar; Maluku merupakan sentra rempah pala dan cengkih."
+      },
+
+      // 33. PGK - SDA tidak terbarukan (Kunci: A & D)
+      {
+        no: 33,
+        type: "pgk",
+        topic: "Klasifikasi Sumber Daya Alam Tidak Terbarukan",
+        passage: [
+          "Wilayah Sumatra bagian tengah dan kepulauan di sekitarnya memiliki beragam kekayaan alam yang dimanfaatkan untuk menopang pembangunan industri nasional. Di dalam lapisan kerak bumi dan lepas pantai terdapat cadangan minyak bumi, gas alam, serta endapan bijih bauksit yang terbentuk melalui proses geologis selama jutaan tahun.",
+          "Sementara itu, di permukaan daratan dan perairan pesisir, penduduk membudidayakan perkebunan kelapa sawit, hutan tanaman industri, dan perikanan tangkap yang dapat dipanen kembali dalam siklus waktu singkat."
+        ],
+        question: "Berdasarkan wacana di atas, pilihlah DUA contoh sumber daya alam yang tergolong tidak terbarukan!",
+        options: [
+          "Minyak bumi dan gas alam yang terbentuk dari proses geologis selama jutaan tahun.",
+          "Perkebunan kelapa sawit yang dapat ditanam ulang setelah masa panen.",
+          "Budidaya perikanan laut dan hutan tanaman industri.",
+          "Endapan bijih bauksit sebagai bahan baku industri logam aluminium."
+        ],
+        answer: [0, 3],
+        explanation: "Minyak bumi, gas alam, dan bauksit adalah bahan tambang yang cadangannya terbatas dan membutuhkan waktu jutaan tahun untuk terbentuk kembali (SDA tidak terbarukan)."
+      },
+
+      // 34. PG - Menghitung perkiraan umur cadangan tambang (Kunci: C)
+      {
+        no: 34,
+        type: "pg",
+        topic: "Perhitungan Perkiraan Umur Cadangan Tambang",
+        passage: [
+          "Sebuah perusahaan pertambangan bijih nikel di Sulawesi Tenggara memiliki total cadangan terbukti layak tambang sebesar 45.000.000 ton berdasarkan hasil survei eksplorasi geologi tahun 2026.",
+          "Untuk memasok kebutuhan industri pengolahan logam dan baterai kendaraan listrik nasional, perusahaan menetapkan kapasitas produksi tahunan secara tetap sebesar 3.000.000 ton per tahun tanpa penambahan cadangan baru."
+        ],
+        question: "Berdasarkan data cadangan terbukti dan kapasitas produksi tahunan tersebut, berapa perkiraan umur cadangan tambang nikel tersebut hingga habis?",
+        options: [
+          "10 tahun",
+          "12 tahun",
+          "15 tahun",
+          "18 tahun"
+        ],
+        answer: 2,
+        explanation: "Perkiraan umur cadangan tambang = Total cadangan terbukti ÷ Produksi per tahun = 45.000.000 ton ÷ 3.000.000 ton/tahun = 15 tahun."
+      },
+
+      // 35. PG - Rekomendasi pengelolaan tambang agar bermanfaat jangka panjang (Kunci: B)
+      {
+        no: 35,
+        type: "pg",
+        topic: "Strategi Pengelolaan SDA Tidak Terbarukan Jangka Panjang",
+        passage: [
+          "Sebuah kabupaten penghasil batu bara di Kalimantan Timur diperkirakan akan kehabisan cadangan tambangnya dalam waktu sembilan tahun mendatang. Selama dua dekade terakhir, hampir tujuh puluh persen pendapatan daerah dan lapangan kerja masyarakat bergantung pada aktivitas pertambangan tersebut.",
+          "Pemerintah daerah bersama tokoh masyarakat berupaya merancang kebijakan pemanfaatan hasil tambang yang tersisa agar perekonomian warga tidak runtuh ketika tambang berhenti beroperasi."
+        ],
+        question: "Rekomendasi kebijakan pengelolaan hasil tambang yang paling tepat agar memberikan manfaat jangka panjang lintas generasi adalah ....",
+        options: [
+          "Meningkatkan pengerukan batu bara hingga empat kali lipat agar seluruh cadangan habis terjual dalam dua tahun.",
+          "Menginvestasikan dana bagi hasil tambang untuk hilirisasi industri, pendidikan vokasi warga, serta pengembangan sektor ekonomi terbarukan seperti pertanian modern dan ekowisata.",
+          "Membagikan seluruh penerimaan tambang sebagai uang tunai konsumsi harian tanpa membangun fasilitas publik.",
+          "Menutup sekolah kejuruan pertanian dan pariwisata agar seluruh pemuda fokus bekerja sebagai buruh tambang."
+        ],
+        answer: 1,
+        explanation: "Pengelolaan SDA tidak terbarukan yang berkelanjutan dilakukan dengan mengalihkan hasil tambang menjadi modal manusia (pendidikan/vokasi) dan sektor ekonomi terbarukan (pertanian, pariwisata, hilirisasi) sebelum cadangan habis."
+      },
+
+      // 36. PG - Penilaian lahan bekas tambang terbuka / reklamasi (Kunci: D)
+      {
+        no: 36,
+        type: "pg",
+        topic: "Evaluasi Reklamasi Lahan Bekas Tambang",
+        passage: [
+          "Sebuah perusahaan penambangan pasir dan batu di wilayah lereng bukit menghentikan operasinya setelah masa izin berakhir. Namun, perusahaan meninggalkan belasan lubang galian terbuka sedalam dua belas meter tanpa memasang pagar pengaman maupun menimbun kembali tanah pucuknya.",
+          "Saat musim hujan tiba, lubang galian terisi genangan air keruh yang membahayakan keselamatan warga sekitar serta memicu longsor tebing di dekat lahan pertanian."
+        ],
+        question: "Berdasarkan prinsip pengelolaan sumber daya alam berkelanjutan, penilaian yang paling tepat terhadap tindakan perusahaan tersebut adalah ....",
+        options: [
+          "Tindakan perusahaan sudah benar karena pemulihan lingkungan bekas galian sepenuhnya merupakan tugas petani sekitar.",
+          "Lubang bekas tambang terbuka tidak perlu ditata kembali karena akan berubah menjadi hutan lebat dalam beberapa minggu.",
+          "Perusahaan bebas meninggalkan lokasi tambang kapan saja asalkan sudah membayar biaya sewa alat berat.",
+          "Tindakan perusahaan melanggar prinsip keberlanjutan dan peraturan pertambangan karena mengabaikan kewajiban reklamasi serta revegetasi lahan pascatambang."
+        ],
+        answer: 3,
+        explanation: "Setiap pemegang izin usaha pertambangan wajib melaksanakan reklamasi (penataan kembali lahan) dan revegetasi (penghijauan kembali) agar lahan pascatambang aman dan tidak merusak ekosistem."
+      },
+
+      // 37. PG - Pariwisata berbasis warga daerah (Kunci: A)
+      {
+        no: 37,
+        type: "pg",
+        topic: "Strategi Pariwisata Berbasis Pemberdayaan Warga Lokal",
+        passage: [
+          "Kawasan pantai bertebing karst di sebuah desa pesisir selatan berkembang pesat menjadi tujuan wisata populer. Namun, sebagian besar penginapan besar, restoran, dan jasa wisata di kawasan itu dikuasai oleh investor luar daerah, sementara warga setempat hanya bekerja sebagai petugas kebersihan berupah rendah.",
+          "Pemerintah desa bersama Badan Usaha Milik Desa (BUMDes) ingin menata ulang pengelolaan pariwisata agar manfaat ekonomi dinikmati secara adil oleh masyarakat lokal."
+        ],
+        question: "Strategi yang paling efektif diputuskan pemerintah desa agar masyarakat lokal menjadi pelaku utama ekonomi pariwisata adalah ....",
+        options: [
+          "Mengembangkan pariwisata berbasis masyarakat (Community-Based Tourism) melalui BUMDes, mewajibkan kemitraan UMKM lokal, serta melatih warga mengelola homestay dan kuliner khas.",
+          "Menutup total akses pantai bagi seluruh wisatawan agar warga desa tidak lagi bersentuhan dengan pengunjung.",
+          "Menjual seluruh tanah kas desa kepada pemodal besar agar dibangun lebih banyak pusat perbelanjaan modern.",
+          "Menaikkan tarif masuk kawasan wisata setinggi mungkin agar wisatawan domestik tidak mampu berkunjung."
+        ],
+        answer: 0,
+        explanation: "Pariwisata berbasis masyarakat (Community-Based Tourism) memberdayakan warga lokal sebagai pengelola utama homestay, kuliner, pemandu wisata, dan mitra usaha melalui BUMDes."
+      },
+
+      // 38. PG - Mitigasi struktural berdasarkan gambar kegiatan (Kunci: C)
+      {
+        no: 38,
+        type: "pg",
+        topic: "Klasifikasi Kegiatan Mitigasi Struktural",
+        passage: [
+          "Dalam upaya pengurangan risiko bencana di daerah rawan gempa bumi, banjir, dan erupsi gunung api, pemerintah bersama masyarakat menerapkan mitigasi struktural (pembangunan prasarana fisik dan rekayasa teknis) serta mitigasi nonstruktural (edukasi, peraturan, dan pemetaan).",
+          "Perhatikan empat ilustrasi kegiatan penanggulangan bencana pada gambar berikut ini:"
+        ],
+        imageUrl: "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="560" height="215" viewBox="0 0 560 215">
+            <rect width="560" height="215" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="15" y="15" width="122" height="185" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="76" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Gambar (1)</text>
+            <circle cx="76" cy="82" r="15" fill="#0284c7"/>
+            <rect x="52" y="102" width="48" height="20" rx="4" fill="#0369a1"/>
+            <text x="76" y="150" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Simulasi Evakuasi</text>
+            <text x="76" y="165" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Gempa di Sekolah</text>
+            <rect x="150" y="15" width="122" height="185" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="211" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Gambar (2)</text>
+            <rect x="176" y="65" width="70" height="52" rx="4" fill="#e2e8f0" stroke="#475569"/>
+            <text x="211" y="95" font-family="Arial" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#0f172a">ATURAN</text>
+            <text x="211" y="150" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Peraturan Zonasi</text>
+            <text x="211" y="165" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Tata Ruang Kota</text>
+            <rect x="285" y="15" width="122" height="185" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+            <text x="346" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f766e">Gambar (3)</text>
+            <polygon points="306,122 325,75 367,75 386,122" fill="#475569"/>
+            <rect x="316" y="102" width="60" height="20" fill="#1e293b"/>
+            <text x="346" y="150" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Pembangunan</text>
+            <text x="346" y="165" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Tanggul &amp; Dam Sabo</text>
+            <rect x="420" y="15" width="125" height="185" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="482" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Gambar (4)</text>
+            <rect x="452" y="65" width="60" height="55" fill="#fef3c7" stroke="#b45309"/>
+            <text x="482" y="96" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#92400e">PETA RISIKO</text>
+            <text x="482" y="150" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Pemetaan Daerah</text>
+            <text x="482" y="165" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Rawan Bencana</text>
+          </svg>
+        `),
+        imageCaption: "Ilustrasi empat kegiatan pengurangan risiko bencana.",
+        question: "Berdasarkan ilustrasi gambar tersebut, kegiatan yang termasuk mitigasi struktural ditunjukkan oleh nomor ....",
+        options: [
+          "Gambar (1), yaitu latihan simulasi evakuasi gempa bagi peserta didik di sekolah.",
+          "Gambar (2), yaitu penyusunan peraturan daerah tentang zonasi tata ruang wilayah.",
+          "Gambar (3), yaitu pembangunan fisik tanggul sungai dan dam sabo penahan aliran lahar.",
+          "Gambar (4), yaitu pembuatan peta digital kawasan rawan bencana."
+        ],
+        answer: 2,
+        explanation: "Mitigasi struktural adalah upaya pengurangan risiko bencana melalui pembangunan prasarana fisik dan rekayasa teknis (Gambar 3: tanggul dan dam sabo). Gambar 1, 2, dan 4 adalah mitigasi nonstruktural."
+      },
+
+      // 39. PG - Mitigasi nonstruktural banjir tahunan (Kunci: B)
+      {
+        no: 39,
+        type: "pg",
+        topic: "Analisis Kegiatan Mitigasi Nonstruktural Banjir",
+        passage: [
+          "Sebuah permukiman padat di bantaran sungai sering dilanda banjir luapan setiap puncak musim hujan akibat penyempitan alur sungai oleh bangunan liar serta kebiasaan warga membuang sampah rumah tangga ke saluran drainase.",
+          "Pemerintah kelurahan bersama BPBD merancang kegiatan mitigasi nonstruktural yang menekankan pada perubahan perilaku warga, kesiapsiagaan masyarakat, serta penegakan aturan lingkungan."
+        ],
+        question: "Kegiatan mitigasi nonstruktural yang paling tepat diterapkan untuk mengatasi banjir tahunan pada wacana tersebut adalah ....",
+        options: [
+          "Membangun bendungan beton raksasa di muara sungai tanpa sosialisasi kepada warga setempat.",
+          "Membentuk relawan siaga banjir kelurahan, memasang papan peta jalur evakuasi, serta menegakkan peraturan larangan mendirikan bangunan dan membuang sampah di sempadan sungai.",
+          "Meninggikan permukaan jalan aspal menggunakan beton bertulang tanpa membersihkan selokan tersumbat.",
+          "Memasang pompa penyedot air berkapasitas besar di setiap rumah warga tanpa mengatur pengelolaan sampah."
+        ],
+        answer: 1,
+        explanation: "Mitigasi nonstruktural mencakup kebijakan/peraturan (larangan mendirikan bangunan di sempadan sungai dan membuang sampah), pemetaan jalur evakuasi, serta pelatihan kesiapsiagaan masyarakat."
+      },
+
+      // 40. PGK - Mitigasi nonstruktural peraturan pemerintah (Kunci: A & C)
+      {
+        no: 40,
+        type: "pgk",
+        topic: "Membedakan Contoh Mitigasi Nonstruktural Berbasis Kebijakan",
+        passage: [
+          "Dalam rangka menurunkan risiko bencana gempa bumi dan banjir di wilayah kabupaten, pemerintah daerah menetapkan Peraturan Daerah tentang Rencana Tata Ruang Wilayah (RTRW) yang melarang pendirian bangunan baru di jalur sesar aktif dan kawasan resapan air, serta mewajibkan program edukasi Sekolah Siaga Bencana.",
+          "Di sisi lain, dinas teknis juga membangun gedung tempat evakuasi sementara tahan gempa dan memasang jaringan pipa drainase bawah tanah di kawasan rawan genangan."
+        ],
+        question: "Berdasarkan wacana di atas, pilihlah DUA contoh kegiatan yang termasuk mitigasi nonstruktural!",
+        options: [
+          "Penerbitan Peraturan Daerah tentang Rencana Tata Ruang Wilayah (RTRW) yang membatasi pembangunan di zona rawan bencana.",
+          "Pembangunan gedung tempat evakuasi sementara berkonstruksi tahan gempa.",
+          "Pelaksanaan program edukasi dan pelatihan kesiapsiagaan Sekolah Siaga Bencana.",
+          "Pemasangan jaringan pipa drainase bawah tanah di kawasan rawan genangan."
+        ],
+        answer: [0, 2],
+        explanation: "Peraturan tata ruang (RTRW) dan program edukasi Sekolah Siaga Bencana merupakan mitigasi nonstruktural (nonfisik/kebijakan), sedangkan pembangunan gedung shelter dan pipa drainase adalah mitigasi struktural."
+      },
+
+      // 41. PG - Evaluasi kombinasi mitigasi struktural dan nonstruktural tsunami (Kunci: D)
+      {
+        no: 41,
+        type: "pg",
+        topic: "Evaluasi Efektivitas Kombinasi Mitigasi Tsunami",
+        passage: [
+          "Sebuah kawasan wisata pantai di pesisir selatan telah dilengkapi dengan sabuk hijau hutan mangrove, pemecah gelombang, serta bangunan bukit evakuasi tsunami. Namun, saat dilakukan simulasi mendadak, banyak wisatawan panik dan salah arah karena tidak memahami tanda alam tsunami serta kurangnya rambu petunjuk arah evakuasi yang jelas."
+        ],
+        question: "Berdasarkan evaluasi kejadian tersebut, mengapa kombinasi mitigasi struktural dan nonstruktural sangat diperlukan agar penyelamatan jiwa saat tsunami berjalan efektif?",
+        options: [
+          "Mitigasi struktural sudah mampu menahan seluruh gelombang tsunami sehingga masyarakat tidak perlu berlatih evakuasi.",
+          "Mitigasi nonstruktural dapat menggantikan fungsi hutan mangrove dan bukit evakuasi di wilayah pesisir.",
+          "Pemasangan rambu jalur evakuasi hanya diperlukan bagi petugas SAR karena wisatawan dilarang mendekati pantai.",
+          "Infrastruktur fisik seperti bukit evakuasi hanya efektif menyelamatkan nyawa apabila didukung literasi tanda bahaya, rambu petunjuk yang jelas, dan latihan evakuasi rutin bagi warga serta wisatawan."
+        ],
+        answer: 3,
+        explanation: "Mitigasi struktural (sarana fisik) dan nonstruktural (pengetahuan, rambu, latihan) harus berjalan beriringan agar masyarakat tahu cara menggunakan fasilitas penyelamatan secara cepat dan tepat saat bencana."
+      },
+
+      // 42. PG - Klasifikasi upaya mitigasi perubahan iklim dari gambar (Kunci: B)
+      {
+        no: 42,
+        type: "pg",
+        topic: "Klasifikasi Kegiatan Mitigasi Perubahan Iklim",
+        passage: [
+          "Upaya menghadapi perubahan iklim dibedakan menjadi mitigasi (tindakan mengurangi emisi gas rumah kaca atau meningkatkan penyerapan karbon) dan adaptasi (penyesuaian diri terhadap dampak perubahan iklim yang terjadi).",
+          "Perhatikan ilustrasi empat kegiatan berikut ini untuk mengidentifikasi upaya mitigasi perubahan iklim:"
+        ],
+        imageUrl: "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="560" height="210" viewBox="0 0 560 210">
+            <rect width="560" height="210" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="15" y="15" width="122" height="180" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="76" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Kegiatan A</text>
+            <rect x="42" y="62" width="68" height="44" fill="#94a3b8"/>
+            <text x="76" y="132" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Meninggikan</text>
+            <text x="76" y="147" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Tanggul Pantai</text>
+            <text x="76" y="165" font-family="Arial" font-size="10.5" text-anchor="middle" fill="#334155">(Cegah Banjir Rob)</text>
+            <rect x="150" y="15" width="122" height="180" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+            <text x="211" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f766e">Kegiatan B</text>
+            <polygon points="180,102 211,62 242,102" fill="#0284c7"/>
+            <circle cx="235" cy="62" r="10" fill="#facc15"/>
+            <text x="211" y="132" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Pemasangan</text>
+            <text x="211" y="147" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Panel Surya Atap</text>
+            <text x="211" y="165" font-family="Arial" font-size="10.5" text-anchor="middle" fill="#334155">(Energi Bersih)</text>
+            <rect x="285" y="15" width="122" height="180" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="346" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Kegiatan C</text>
+            <ellipse cx="346" cy="86" rx="28" ry="18" fill="#38bdf8"/>
+            <text x="346" y="132" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Membangun Embung</text>
+            <text x="346" y="147" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Cadangan Air</text>
+            <text x="346" y="165" font-family="Arial" font-size="10.5" text-anchor="middle" fill="#334155">(Antisipasi Kemarau)</text>
+            <rect x="420" y="15" width="125" height="180" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <text x="482" y="38" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">Kegiatan D</text>
+            <rect x="455" y="66" width="54" height="38" fill="#a3e635"/>
+            <text x="482" y="132" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Benih Padi Tahan</text>
+            <text x="482" y="147" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Kekeringan</text>
+            <text x="482" y="165" font-family="Arial" font-size="10.5" text-anchor="middle" fill="#334155">(Lahan Tadah Hujan)</text>
+          </svg>
+        `),
+        imageCaption: "Ilustrasi kegiatan penanganan perubahan iklim.",
+        question: "Berdasarkan gambar tersebut, kegiatan yang termasuk upaya mitigasi perubahan iklim ditunjukkan oleh ....",
+        options: [
+          "Kegiatan A, karena meninggikan tanggul pantai merupakan penyesuaian bangunan terhadap kenaikan muka air laut.",
+          "Kegiatan B, karena penggunaan panel surya menggantikan listrik berbahan bakar fosil sehingga menekan emisi gas rumah kaca.",
+          "Kegiatan C, karena pembangunan embung bertujuan menampung air hujan saat terjadi musim kemarau panjang.",
+          "Kegiatan D, karena pemilihan benih padi tahan kering menyesuaikan pola tanam terhadap perubahan cuaca."
+        ],
+        answer: 1,
+        explanation: "Pemasangan panel surya (Kegiatan B) mengurangi emisi CO2 dari pembangkit listrik fosil sehingga merupakan mitigasi perubahan iklim. Kegiatan A, C, dan D adalah bentuk adaptasi."
+      },
+
+      // 43. PG - Membedakan upaya mitigasi dan adaptasi perubahan iklim (Kunci: C)
+      {
+        no: 43,
+        type: "pg",
+        topic: "Perbedaan Upaya Mitigasi dan Adaptasi Perubahan Iklim",
+        passage: [
+          "Mitigasi perubahan iklim berfokus pada pencegahan kenaikan suhu bumi dengan menekan emisi gas rumah kaca dan memperbanyak serapan karbon. Adapun adaptasi perubahan iklim berfokus pada penyesuaian cara hidup dan infrastruktur manusia agar tetap aman menghadapi dampak perubahan iklim yang sudah berlangsung."
+        ],
+        question: "Pernyataan berikut ini yang membedakan contoh upaya mitigasi dan adaptasi perubahan iklim secara tepat adalah ....",
+        options: [
+          "Membangun rumah panggung di pesisir termasuk mitigasi, sedangkan menggunakan transportasi umum untuk mengurangi asap kendaraan termasuk adaptasi.",
+          "Menanam varietas padi tahan kekeringan termasuk mitigasi, sedangkan mengganti lampu pijar dengan lampu LED hemat energi termasuk adaptasi.",
+          "Penghijauan hutan kota untuk menyerap karbon dioksida termasuk mitigasi, sedangkan membangun rumah panggung di pesisir untuk mengantisipasi banjir rob termasuk adaptasi.",
+          "Membuat sumur resapan untuk mengatasi genangan hujan ekstrem termasuk mitigasi, sedangkan mengolah sampah organik menjadi kompos tanpa dibakar termasuk adaptasi."
+        ],
+        answer: 2,
+        explanation: "Penghijauan hutan kota menyerap gas karbon dioksida (mitigasi), sedangkan rumah panggung menyesuaikan struktur hunian terhadap ancaman banjir rob (adaptasi)."
+      },
+
+      // 44. PG - Aktivitas perkotaan dan peningkatan gas rumah kaca (Kunci: A)
+      {
+        no: 44,
+        type: "pg",
+        topic: "Hubungan Aktivitas Perkotaan dengan Gas Rumah Kaca",
+        passage: [
+          "Pertumbuhan kawasan perkotaan ditandai dengan tingginya lalu lintas kendaraan bermotor berbahan bakar minyak, pemakaian listrik gedung perkantoran dan pusat perbelanjaan, serta menumpuknya sampah organik di tempat pembuangan akhir (TPA).",
+          "Pada saat bersamaan, lahan hijau dan pepohonan peneduh di perkotaan makin berkurang akibat perluasan bangunan beton."
+        ],
+        question: "Berdasarkan wacana tersebut, bagaimana aktivitas perkotaan memicu peningkatan konsentrasi gas rumah kaca di atmosfer?",
+        options: [
+          "Pembakaran bahan bakar fosil kendaraan dan pembangkit listrik melepaskan CO2, pembusukan sampah organik menghasilkan gas metana (CH4), dan berkurangnya pohon menurunkan penyerapan karbon.",
+          "Penggunaan pendingin ruangan di gedung bertingkat menyerap seluruh gas karbon dioksida sehingga udara kota menjadi sejuk.",
+          "Penumpukan sampah di TPA mengubah gas metana menjadi oksigen murni yang menurunkan suhu atmosfer.",
+          "Berkurangnya pepohonan di perkotaan meningkatkan proses fotosintesis sehingga emisi karbon menurun drastis."
+        ],
+        answer: 0,
+        explanation: "Aktivitas kota meningkatkan gas rumah kaca melalui pembakaran fosil (CO2), dekomposisi sampah organik TPA (metana/CH4), serta menyusutnya vegetasi penyerap karbon."
+      },
+
+      // 45. PG - Menghitung besar emisi dari diagram lingkaran (Kunci: C)
+      {
+        no: 45,
+        type: "pg",
+        topic: "Perhitungan Emisi Gas Rumah Kaca Berdasarkan Sektor",
+        passage: [
+          "Dinas Lingkungan Hidup mencatat total emisi gas rumah kaca di sebuah kota metropolitan pada tahun 2025 sebesar 900.000 ton setara CO2 (ton CO2e). Proporsi sumbangan emisi dari empat sektor utama kota disajikan pada diagram lingkaran berikut:"
+        ],
+        imageUrl: "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="520" height="225" viewBox="0 0 520 225">
+            <rect width="520" height="225" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="260" y="25" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f172a">Proporsi Emisi Gas Rumah Kaca Kota (Total: 900.000 ton CO2e)</text>
+            <path d="M145,122 L145,47 A75,75 0 0,1 205.7,166.1 Z" fill="#0f766e"/>
+            <path d="M145,122 L205.7,166.1 A75,75 0 0,1 84.3,166.1 Z" fill="#0284c7"/>
+            <path d="M145,122 L84.3,166.1 A75,75 0 0,1 100.9,61.3 Z" fill="#d97706"/>
+            <path d="M145,122 L100.9,61.3 A75,75 0 0,1 145,47 Z" fill="#64748b"/>
+            <rect x="255" y="60" width="16" height="16" fill="#0f766e"/>
+            <text x="278" y="73" font-family="Arial" font-size="13" font-weight="bold" fill="#0f172a">Transportasi: 40%</text>
+            <rect x="255" y="92" width="16" height="16" fill="#0284c7"/>
+            <text x="278" y="105" font-family="Arial" font-size="13" font-weight="bold" fill="#0f172a">Listrik &amp; Industri: 30%</text>
+            <rect x="255" y="124" width="16" height="16" fill="#d97706"/>
+            <text x="278" y="137" font-family="Arial" font-size="13" font-weight="bold" fill="#0f172a">Limbah &amp; Sampah: 20%</text>
+            <rect x="255" y="156" width="16" height="16" fill="#64748b"/>
+            <text x="278" y="169" font-family="Arial" font-size="13" font-weight="bold" fill="#0f172a">Rumah Tangga: 10%</text>
+          </svg>
+        `),
+        imageCaption: "Diagram lingkaran proporsi sumber emisi gas rumah kaca perkotaan.",
+        question: "Berdasarkan diagram lingkaran di atas, berapa besar emisi gas rumah kaca yang dihasilkan oleh sektor Listrik dan Industri?",
+        options: [
+          "180.000 ton CO2e",
+          "225.000 ton CO2e",
+          "270.000 ton CO2e",
+          "360.000 ton CO2e"
+        ],
+        answer: 2,
+        explanation: "Sektor Listrik & Industri menyumbang 30% dari total emisi 900.000 ton CO2e. Besar emisinya = 30% × 900.000 = 270.000 ton CO2e."
+      },
+
+      // 46. PG - Program prioritas penurunan emisi berdasarkan diagram (Kunci: D)
+      {
+        no: 46,
+        type: "pg",
+        topic: "Keputusan Program Prioritas Penurunan Emisi GRK",
+        passage: [
+          "Merujuk pada data inventarisasi emisi gas rumah kaca perkotaan tersebut (Transportasi 40%, Listrik & Industri 30%, Limbah & Sampah 20%, Rumah Tangga 10%), pemerintah kota harus menetapkan satu program prioritas utama pada tahun pertama agar tercapai penurunan emisi paling besar dengan anggaran yang tersedia."
+        ],
+        question: "Program prioritas utama yang paling efektif diputuskan untuk menurunkan emisi gas rumah kaca kota secara signifikan adalah ....",
+        options: [
+          "Penggantian kompor di kantor kecamatan saja karena sektor rumah tangga menyumbang porsi terkecil.",
+          "Pembangunan taman bermain di satu kelurahan tanpa mengatur emisi kendaraan bermotor maupun industri.",
+          "Pembagian tas belanja kain di pasar tradisional sebagai satu-satunya kebijakan lingkungan kota.",
+          "Pengembangan transportasi umum massal rendah emisi, jalur sepeda aman, dan konversi kendaraan operasional ke listrik karena sektor transportasi merupakan penyumbang emisi terbesar (40%)."
+        ],
+        answer: 3,
+        explanation: "Intervensi paling efektif menargetkan penyumbang emisi terbesar yaitu sektor transportasi (40% atau 360.000 ton CO2e) melalui peralihan ke angkutan massal dan kendaraan rendah emisi."
+      },
+
+      // 47. PG - Penanganan kebakaran lahan gambut jangka panjang (Kunci: A)
+      {
+        no: 47,
+        type: "pg",
+        topic: "Evaluasi Solusi Jangka Panjang Kebakaran Lahan Gambut",
+        passage: [
+          "Ekosistem lahan gambut di Sumatra dan Kalimantan berulang kali mengalami kebakaran hebat setiap musim kemarau akibat pembuatan kanal-kanal pengeringan yang menguras air tanah gambut hingga kering dan mudah terbakar. Pemadaman dari udara saja tidak cukup karena api tetap membara di bawah lapisan gambut yang kering."
+        ],
+        question: "Usulan kebijakan yang paling efektif untuk mencegah kebakaran lahan gambut secara jangka panjang sekaligus menekan emisi karbon adalah ....",
+        options: [
+          "Melakukan restorasi hidrologi dengan membangun sekat kanal (canal blocking) untuk membasahi kembali gambut (rewetting) serta mengembangkan budidaya tanaman ramah gambut tanpa bakar (paludikultur).",
+          "Memperbanyak penggalian kanal drainase baru di hutan gambut agar air cepat mengalir ke laut.",
+          "Mengandalkan penyiraman air menggunakan helikopter setiap hari tanpa menutup kanal pengeringan gambut.",
+          "Mengubah seluruh kawasan rawa gambut menjadi lahan perkebunan kering dengan pembakaran terkendali tiap tahun."
+        ],
+        answer: 0,
+        explanation: "Gambut tidak akan mudah terbakar jika tetap basah. Pembangunan sekat kanal (canal blocking) untuk pembasahan kembali (rewetting) dan pertanian tanpa bakar (paludikultur) adalah solusi jangka panjang yang efektif."
+      },
+
+      // 48. PGK - Penyebab mudah terbakarnya lahan gambut (Kunci: B & D)
+      {
+        no: 48,
+        type: "pgk",
+        topic: "Analisis Penyebab Mudah Terbakarnya Lahan Gambut",
+        passage: [
+          "Lahan gambut alami yang jenuh air sangat sulit terbakar dan berfungsi menyimpan cadangan karbon dalam jumlah besar. Namun, laporan lingkungan menyoroti bahwa penggalian kanal drainase telah menurunkan muka air tanah gambut sehingga lapisan gambut bagian atas mengering seperti serbuk kayu.",
+          "Kondisi gambut yang mengering tersebut memicu kebakaran hebat ketika oknum membersihkan semak belukar dengan cara membakar pada musim kemarau."
+        ],
+        question: "Berdasarkan wacana di atas, pilihlah DUA penyebab utama lahan gambut menjadi sangat mudah terbakar!",
+        options: [
+          "Tingginya curah hujan sepanjang tahun yang membuat permukaan gambut selalu tergenang air.",
+          "Pengeringan lahan gambut akibat pembuatan kanal drainase yang menurunkan tinggi muka air tanah.",
+          "Banyaknya satwa liar pemakan tumbuhan yang memadatkan permukaan tanah rawa.",
+          "Praktik pembukaan atau pembersihan lahan dengan cara membakar saat musim kemarau kering."
+        ],
+        answer: [1, 3],
+        explanation: "Dua penyebab utama kebakaran gambut adalah pengeringan lapisan gambut akibat kanal drainase dan pemicu api dari pembukaan lahan dengan cara membakar saat kemarau."
+      },
+
+      // 49. Benar-Salah - Upaya mitigasi perubahan iklim pohon dan listrik (Kunci: Benar, Benar, Salah)
+      {
+        no: 49,
+        type: "bs",
+        topic: "Penilaian Pernyataan Mitigasi Perubahan Iklim (Pohon dan Listrik)",
+        passage: [
+          "Setiap warga dapat berperan aktif dalam mitigasi perubahan iklim melalui kebiasaan hemat energi listrik di rumah serta gerakan menanam pohon. Menghemat listrik mengurangi beban pembangkit berbahan bakar batu bara, sedangkan pohon menyerap karbon dioksida melalui fotosintesis."
+        ],
+        question: "Tentukan apakah setiap pernyataan berikut BENAR atau SALAH terkait upaya mitigasi perubahan iklim!",
+        items: [
+          {
+            statement: "Mematikan lampu dan peralatan elektronik saat tidak digunakan membantu mitigasi perubahan iklim karena mengurangi emisi pembangkit listrik berbahan bakar fosil.",
+            correct: "Benar"
+          },
+          {
+            statement: "Menanam pohon di lingkungan rumah dan hutan kota berperan sebagai penyerap karbon dioksida (CO2) dari atmosfer.",
+            correct: "Benar"
+          },
+          {
+            statement: "Menyalakan pendingin ruangan (AC) sepanjang hari dengan pintu dan jendela terbuka dapat membantu mendinginkan suhu atmosfer bumi.",
+            correct: "Salah"
+          }
+        ],
+        explanation: "Pernyataan 1 Benar (hemat listrik menekan emisi fosil PLTU). Pernyataan 2 Benar (pohon menyerap CO2 lewat fotosintesis). Pernyataan 3 Salah karena pemborosan listrik AC justru menambah emisi gas rumah kaca."
+      },
+
+      // 50. PGK - Upaya mitigasi perubahan iklim di sekolah (Kunci: A & C)
+      {
+        no: 50,
+        type: "pgk",
+        topic: "Penilaian Tindakan Mitigasi Perubahan Iklim di Lingkungan Sekolah",
+        passage: [
+          "Warga sekolah melaksanakan program peduli iklim untuk menekan jejak karbon sehari-hari. Siswa didorong bersepeda, berjalan kaki, atau menggunakan angkutan umum ke sekolah, mematikan lampu dan kipas angin kelas saat jam istirahat, serta mengolah sampah daun menjadi kompos tanpa dibakar."
+        ],
+        question: "Berdasarkan wacana kegiatan sekolah tersebut, pilihlah DUA tindakan yang termasuk upaya mitigasi perubahan iklim!",
+        options: [
+          "Gerakan bersepeda, berjalan kaki, dan naik angkutan umum ke sekolah untuk mengurangi emisi gas buang kendaraan bermotor.",
+          "Membakar tumpukan sampah daun dan plastik di halaman belakang sekolah setiap sore hari.",
+          "Program penghematan listrik kelas serta pengolahan daun gugur menjadi kompos tanpa pembakaran.",
+          "Mewajibkan setiap siswa diantar menggunakan kendaraan bermotor pribadi masing-masing."
+        ],
+        answer: [0, 2],
+        explanation: "Mengurangi penggunaan kendaraan bermotor pribadi serta melakukan efisiensi listrik dan pengomposan tanpa membakar sampah secara nyata menekan pelepasan gas CO2 dan metana ke atmosfer."
+      }
+    ];
+
+    let totalSeconds = 100 * 60;
+    let timerInterval = null;
+    let timerStarted = false;
+    let timerPaused = false;
+    let timerDisabled = false;
+    let isSubmitted = false;
+    const questionStatus = {};
+
+    quizData.forEach(q => {
+      questionStatus[q.no] = "belum";
+    });
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatTime(totalSeconds);
+      const topDisplay = document.getElementById("timerDisplay");
+      const floatBox = document.getElementById("floatingTimerBox");
+      const floatVal = document.getElementById("floatingTimeVal");
+      const floatSub = document.getElementById("floatingStatusSub");
+
+      topDisplay.textContent = formatted;
+      floatVal.textContent = formatted;
+
+      topDisplay.classList.remove("paused", "disabled");
+      floatBox.classList.remove("paused", "disabled");
+
+      if (timerDisabled) {
+        topDisplay.classList.add("disabled");
+        floatBox.classList.add("disabled");
+        floatSub.textContent = "Nonaktif";
+      } else if (isSubmitted) {
+        floatSub.textContent = "Selesai";
+      } else if (timerPaused) {
+        topDisplay.classList.add("paused");
+        floatBox.classList.add("paused");
+        floatSub.textContent = "Dijeda";
+      } else if (timerStarted) {
+        floatSub.textContent = "Berjalan";
+      } else {
+        floatSub.textContent = "Siap Mulai";
+      }
+    }
+
+    function startTimerIfNeeded() {
+      if (timerDisabled || timerStarted || isSubmitted) return;
+      timerStarted = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (!timerPaused && !timerDisabled && !isSubmitted) {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            alert("Waktu 100 menit telah habis! Jawaban akan dikoreksi otomatis.");
+            submitQuiz();
+          }
+        }
+      }, 1000);
+    }
+
+    function togglePauseTimer() {
+      if (timerDisabled || isSubmitted) return;
+      if (!timerStarted) {
+        alert("Timer akan otomatis mulai saat Anda mengeklik pilihan jawaban pertama.");
+        return;
+      }
+      timerPaused = !timerPaused;
+      document.getElementById("btnPauseResume").textContent = timerPaused ? "Lanjutkan" : "Jeda";
+      updateTimerUI();
+    }
+
+    function toggleDisableTimer() {
+      if (isSubmitted) return;
+      timerDisabled = !timerDisabled;
+      document.getElementById("btnDisableTimer").textContent = timerDisabled ? "Aktifkan Timer" : "Matikan Timer";
+      if (timerDisabled && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStarted = false;
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      if (isSubmitted) return;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      totalSeconds = 100 * 60;
+      timerStarted = false;
+      timerPaused = false;
+      document.getElementById("btnPauseResume").textContent = "Jeda";
+      updateTimerUI();
+    }
+
+    // Make Floating Time Left Widget Movable (Mouse & Touch)
+    (function initDraggableTimer() {
+      const box = document.getElementById("floatingTimerBox");
+      let isDragging = false;
+      let startX = 0, startY = 0, initialLeft = 0, initialTop = 0;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        const rect = box.getBoundingClientRect();
+        box.style.right = "auto";
+        box.style.transform = "none";
+        box.style.left = rect.left + "px";
+        box.style.top = rect.top + "px";
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        startX = clientX;
+        startY = clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
+
+        const maxLeft = window.innerWidth - box.offsetWidth - 6;
+        const maxTop = window.innerHeight - box.offsetHeight - 6;
+        newLeft = Math.max(6, Math.min(newLeft, maxLeft));
+        newTop = Math.max(6, Math.min(newTop, maxTop));
+
+        box.style.left = newLeft + "px";
+        box.style.top = newTop + "px";
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      box.addEventListener("mousedown", onPointerDown);
+      document.addEventListener("mousemove", onPointerMove);
+      document.addEventListener("mouseup", onPointerUp);
+
+      box.addEventListener("touchstart", onPointerDown, { passive: true });
+      document.addEventListener("touchmove", onPointerMove, { passive: true });
+      document.addEventListener("touchend", onPointerUp);
+    })();
+
+    function toggleNumberMap() {
+      const panel = document.getElementById("numberMapPanel");
+      panel.classList.toggle("hidden");
+    }
+
+    function jumpToQuestion(no) {
+      const card = document.getElementById(`qcard-${no}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.querySelectorAll(".map-num-btn").forEach(btn => btn.classList.remove("active-current"));
+        const targetBtn = document.getElementById(`mapbtn-${no}`);
+        if (targetBtn) targetBtn.classList.add("active-current");
+      }
+    }
+
+    function renderNumberMap() {
+      const grid = document.getElementById("numberMapGrid");
+      let html = "";
+      for (let i = 1; i <= 50; i++) {
+        html += `<button type="button" class="map-num-btn" id="mapbtn-${i}" onclick="jumpToQuestion(${i})">${i}</button>`;
+      }
+      grid.innerHTML = html;
+      refreshNumberMapColors();
+    }
+
+    function refreshNumberMapColors() {
+      for (let i = 1; i <= 50; i++) {
+        const btn = document.getElementById(`mapbtn-${i}`);
+        if (!btn) continue;
+        btn.classList.remove("status-terisi", "status-benar", "status-salah");
+        const st = questionStatus[i];
+        if (st === "terisi") btn.classList.add("status-terisi");
+        else if (st === "benar") btn.classList.add("status-benar");
+        else if (st === "salah") btn.classList.add("status-salah");
+      }
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      const letters = ["A", "B", "C", "D", "E"];
+      let html = "";
+
+      quizData.forEach(q => {
+        let typeLabel = "Pilihan Ganda (Pilih 1)";
+        if (q.type === "pgk") typeLabel = "Pilihan Ganda Kompleks (Pilih 2)";
+        if (q.type === "bs") typeLabel = "Benar - Salah";
+        if (q.type === "match") typeLabel = "Menjodohkan";
+
+        const passageHtml = q.passage.map(p => `<p>${p}</p>`).join("");
+        const tableSection = q.tableHtml ? q.tableHtml : "";
+        const imgSection = q.imageUrl
+          ? `<div class="visual-figure">
+               <img src="${q.imageUrl}" alt="Ilustrasi Soal Nomor ${q.no}" />
+               <div class="visual-caption">${q.imageCaption || ""}</div>
+             </div>`
+          : "";
+
+        let interactionHtml = "";
+
+        if (q.type === "pg") {
+          interactionHtml = `<div class="options-list">` +
+            q.options.map((opt, oIdx) => `
+              <label class="option-card" id="card-${q.no}-${oIdx}">
+                <input type="radio" name="q_${q.no}" value="${oIdx}" onchange="handleInteraction(${q.no}, 'pg')" />
+                <span><strong>${letters[oIdx]}.</strong> ${opt}</span>
+              </label>
+            `).join("") +
+          `</div>`;
+        } else if (q.type === "pgk") {
+          interactionHtml = `<div class="options-list">` +
+            q.options.map((opt, oIdx) => `
+              <label class="option-card" id="card-${q.no}-${oIdx}">
+                <input type="checkbox" name="q_${q.no}" value="${oIdx}" onchange="handleInteraction(${q.no}, 'pgk')" />
+                <span><strong>${letters[oIdx]}.</strong> ${opt}</span>
+              </label>
+            `).join("") +
+          `</div>`;
+        } else if (q.type === "bs") {
+          interactionHtml = `<div class="sub-item-list">` +
+            q.items.map((item, sIdx) => `
+              <div class="sub-item-row" id="subrow-${q.no}-${sIdx}">
+                <div><strong>Pernyataan ${sIdx + 1}:</strong> ${item.statement}</div>
+                <div class="bs-choices">
+                  <label class="bs-label">
+                    <input type="radio" name="q_${q.no}_${sIdx}" value="Benar" onchange="handleInteraction(${q.no}, 'bs')" />
+                    <span>Benar</span>
+                  </label>
+                  <label class="bs-label">
+                    <input type="radio" name="q_${q.no}_${sIdx}" value="Salah" onchange="handleInteraction(${q.no}, 'bs')" />
+                    <span>Salah</span>
+                  </label>
+                </div>
+              </div>
+            `).join("") +
+          `</div>`;
+        } else if (q.type === "match") {
+          const sortedRight = [...q.optionsRight].sort((a, b) => a.localeCompare(b));
+          interactionHtml = `<div class="sub-item-list">` +
+            q.pairs.map((pair, pIdx) => `
+              <div class="sub-item-row" id="subrow-${q.no}-${pIdx}">
+                <div><strong>${pIdx + 1}. ${pair.left}</strong></div>
+                <select class="match-select" id="match_${q.no}_${pIdx}" onchange="handleInteraction(${q.no}, 'match')">
+                  <option value="">-- Pilih pasangan yang tepat --</option>
+                  ${sortedRight.map(optR => `<option value="${optR}">${optR}</option>`).join("")}
+                </select>
+              </div>
+            `).join("") +
+          `</div>`;
+        }
+
+        html += `
+          <article class="question-card" id="qcard-${q.no}">
+            <div class="q-header">
+              <span class="q-number">Soal Nomor ${q.no}</span>
+              <span class="q-badge">${typeLabel} • ${q.topic}</span>
+            </div>
+            <div class="passage-box">
+              ${passageHtml}
+              ${tableSection}
+              ${imgSection}
+            </div>
+            <div class="question-stem">${q.question}</div>
+            ${interactionHtml}
+            <div class="explanation-box" id="exp-${q.no}">
+              <div class="explanation-title" id="key-${q.no}"></div>
+              <div>${q.explanation}</div>
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function isQuestionAnswered(q) {
+      if (q.type === "pg") {
+        return document.querySelector(`input[name="q_${q.no}"]:checked`) !== null;
+      } else if (q.type === "pgk") {
+        return document.querySelectorAll(`input[name="q_${q.no}"]:checked`).length > 0;
+      } else if (q.type === "bs") {
+        return q.items.every((_, sIdx) => document.querySelector(`input[name="q_${q.no}_${sIdx}"]:checked`) !== null);
+      } else if (q.type === "match") {
+        return q.pairs.every((_, pIdx) => document.getElementById(`match_${q.no}_${pIdx}`).value !== "");
+      }
+      return false;
+    }
+
+    function handleInteraction(qNo, type) {
+      startTimerIfNeeded();
+
+      if (type === "pg" || type === "pgk") {
+        const inputs = document.querySelectorAll(`input[name="q_${qNo}"]`);
+        inputs.forEach((inp, i) => {
+          const card = document.getElementById(`card-${qNo}-${i}`);
+          if (inp.checked) card.classList.add("selected");
+          else card.classList.remove("selected");
+        });
+      }
+
+      const qObj = quizData.find(item => item.no === qNo);
+      if (!isSubmitted && qObj) {
+        questionStatus[qNo] = isQuestionAnswered(qObj) ? "terisi" : "belum";
+        refreshNumberMapColors();
+      }
+
+      updateProgressCount();
+    }
+
+    function updateProgressCount() {
+      let answered = 0;
+      quizData.forEach(q => {
+        if (isQuestionAnswered(q)) answered++;
+      });
+      document.getElementById("progressPill").textContent = `Terjawab: ${answered} / 50`;
+    }
+
+    function submitQuiz() {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerUI();
+
+      const letters = ["A", "B", "C", "D", "E"];
+      let totalCorrect = 0;
+
+      quizData.forEach(q => {
+        const expBox = document.getElementById(`exp-${q.no}`);
+        const keyTitle = document.getElementById(`key-${q.no}`);
+        expBox.classList.add("visible");
+
+        if (q.type === "pg") {
+          const selected = document.querySelector(`input[name="q_${q.no}"]:checked`);
+          const userVal = selected ? parseInt(selected.value, 10) : -1;
+          const isRight = userVal === q.answer;
+          if (isRight) totalCorrect++;
+          questionStatus[q.no] = isRight ? "benar" : "salah";
+
+          q.options.forEach((_, oIdx) => {
+            const card = document.getElementById(`card-${q.no}-${oIdx}`);
+            if (oIdx === q.answer) card.classList.add("correct-answer");
+            else if (oIdx === userVal && !isRight) card.classList.add("wrong-answer");
+          });
+
+          keyTitle.textContent = `${isRight ? "✅ Jawaban Anda Benar!" : "❌ Jawaban Anda Belum Tepat."} Kunci Jawaban: ${letters[q.answer]}`;
+        } else if (q.type === "pgk") {
+          const checkedBoxes = Array.from(document.querySelectorAll(`input[name="q_${q.no}"]:checked`)).map(el => parseInt(el.value, 10));
+          const sortedUser = [...checkedBoxes].sort((a, b) => a - b);
+          const sortedKey = [...q.answer].sort((a, b) => a - b);
+          const isRight = sortedUser.length === sortedKey.length && sortedUser.every((v, i) => v === sortedKey[i]);
+          if (isRight) totalCorrect++;
+          questionStatus[q.no] = isRight ? "benar" : "salah";
+
+          q.options.forEach((_, oIdx) => {
+            const card = document.getElementById(`card-${q.no}-${oIdx}`);
+            if (q.answer.includes(oIdx)) card.classList.add("correct-answer");
+            else if (checkedBoxes.includes(oIdx)) card.classList.add("wrong-answer");
+          });
+
+          const keyLetters = sortedKey.map(k => letters[k]).join(" dan ");
+          keyTitle.textContent = `${isRight ? "✅ Jawaban Anda Benar!" : "❌ Jawaban Anda Belum Tepat."} Kunci Jawaban: ${keyLetters}`;
+        } else if (q.type === "bs") {
+          let allSubRight = true;
+          q.items.forEach((item, sIdx) => {
+            const row = document.getElementById(`subrow-${q.no}-${sIdx}`);
+            const chosen = document.querySelector(`input[name="q_${q.no}_${sIdx}"]:checked`);
+            const val = chosen ? chosen.value : "";
+            if (val === item.correct) row.classList.add("correct-answer");
+            else {
+              row.classList.add("wrong-answer");
+              allSubRight = false;
+            }
+          });
+          if (allSubRight) totalCorrect++;
+          questionStatus[q.no] = allSubRight ? "benar" : "salah";
+          const keySummary = q.items.map((it, idx) => `(${idx + 1}) ${it.correct}`).join(", ");
+          keyTitle.textContent = `${allSubRight ? "✅ Semua Pernyataan Benar!" : "❌ Masih Ada Pernyataan Kurang Tepat."} Kunci: ${keySummary}`;
+        } else if (q.type === "match") {
+          let allMatchRight = true;
+          q.pairs.forEach((pair, pIdx) => {
+            const row = document.getElementById(`subrow-${q.no}-${pIdx}`);
+            const selVal = document.getElementById(`match_${q.no}_${pIdx}`).value;
+            if (selVal === pair.right) row.classList.add("correct-answer");
+            else {
+              row.classList.add("wrong-answer");
+              allMatchRight = false;
+            }
+          });
+          if (allMatchRight) totalCorrect++;
+          questionStatus[q.no] = allMatchRight ? "benar" : "salah";
+          const keySummary = q.pairs.map((p, idx) => `(${idx + 1}) ${p.right}`).join(" | ");
+          keyTitle.textContent = `${allMatchRight ? "✅ Semua Pasangan Benar!" : "❌ Masih Ada Pasangan Kurang Tepat."} Kunci: ${keySummary}`;
+        }
+
+        document.querySelectorAll(`#qcard-${q.no} input, #qcard-${q.no} select`).forEach(el => {
+          el.disabled = true;
+        });
+      });
+
+      refreshNumberMapColors();
+
+      const finalScore = (totalCorrect / quizData.length) * 100;
+      const sName = document.getElementById("studentName").value.trim() || "Peserta Didik";
+      const sClass = document.getElementById("studentClass").value.trim() || "Kelas VIII SMP";
+
+      document.getElementById("studentSummary").textContent = `${sName} (${sClass})`;
+      document.getElementById("finalScore").textContent = `${finalScore.toFixed(0)} / 100`;
+      document.getElementById("scoreDetail").textContent = `Jumlah Jawaban Benar Sempurna: ${totalCorrect} dari ${quizData.length} soal.`;
+
+      const panel = document.getElementById("resultPanel");
+      panel.classList.add("visible");
+      panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    renderQuiz();
+    renderNumberMap();
+  </script>
+</body>
+</html>
